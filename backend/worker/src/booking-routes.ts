@@ -1,5 +1,6 @@
 import { verifyFirebaseIdToken } from "./firebase-auth";
 import { cairoNow, listTicketTypes, listUpcomingSlots } from "./catalog";
+import { createHold, parseHoldRequest } from "./holds";
 import { buildQuote, parseQuoteRequest } from "./pricing";
 
 const MAX_BODY_BYTES = 4096;
@@ -25,6 +26,38 @@ function bearerToken(request: Request): string | null {
     ?.match(/^Bearer\s+(\S+)$/i);
 
   return match?.[1] ?? null;
+}
+
+// Returns the verified Firebase uid, or an error Response.
+async function authenticate(request: Request): Promise<string | Response> {
+  const token = bearerToken(request);
+
+  if (!token) {
+    return json({ error: "missing_or_invalid_bearer_token" }, 401);
+  }
+
+  try {
+    const identity = await verifyFirebaseIdToken(token);
+
+    return identity.uid;
+  } catch {
+    return json({ error: "invalid_or_expired_firebase_id_token" }, 401);
+  }
+}
+
+// Returns the parsed JSON body, or an error Response.
+async function readJson(request: Request): Promise<unknown | Response> {
+  const text = await request.text();
+
+  if (text.length > MAX_BODY_BYTES) {
+    return json({ error: "request_too_large" }, 413);
+  }
+
+  try {
+    return JSON.parse(text);
+  } catch {
+    return json({ error: "invalid_json" }, 400);
+  }
 }
 
 // Returns null when the path is not a booking route.
@@ -79,31 +112,13 @@ export async function handleBookingRoutes(
       return json({ error: "method_not_allowed" }, 405, { Allow: "POST" });
     }
 
-    const token = bearerToken(request);
+    const auth = await authenticate(request);
 
-    if (!token) {
-      return json({ error: "missing_or_invalid_bearer_token" }, 401);
-    }
+    if (auth instanceof Response) return auth;
 
-    try {
-      await verifyFirebaseIdToken(token);
-    } catch {
-      return json({ error: "invalid_or_expired_firebase_id_token" }, 401);
-    }
+    const body = await readJson(request);
 
-    const text = await request.text();
-
-    if (text.length > MAX_BODY_BYTES) {
-      return json({ error: "request_too_large" }, 413);
-    }
-
-    let body: unknown;
-
-    try {
-      body = JSON.parse(text);
-    } catch {
-      return json({ error: "invalid_json" }, 400);
-    }
+    if (body instanceof Response) return body;
 
     const parsed = parseQuoteRequest(body);
 
@@ -127,6 +142,49 @@ export async function handleBookingRoutes(
       }
 
       return json({ quote: result.quote });
+    } catch {
+      return json({ error: "database_error" }, 500);
+    }
+  }
+
+  if (url.pathname === "/api/bookings/hold") {
+    if (request.method !== "POST") {
+      return json({ error: "method_not_allowed" }, 405, { Allow: "POST" });
+    }
+
+    const auth = await authenticate(request);
+
+    if (auth instanceof Response) return auth;
+
+    const body = await readJson(request);
+
+    if (body instanceof Response) return body;
+
+    const parsed = parseHoldRequest(body);
+
+    if (!parsed.ok) {
+      return json({ error: parsed.error }, 400);
+    }
+
+    try {
+      const result = await createHold(env.DB, auth, parsed.value, cairoNow());
+
+      if (!result.ok) {
+        return json(
+          {
+            error: result.error,
+            ...(result.remaining !== undefined
+              ? { remaining: result.remaining }
+              : {}),
+          },
+          result.status,
+        );
+      }
+
+      return json(
+        { replayed: result.replayed, hold: result.hold },
+        result.replayed ? 200 : 201,
+      );
     } catch {
       return json({ error: "database_error" }, 500);
     }
