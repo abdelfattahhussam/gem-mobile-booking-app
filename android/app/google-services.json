@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "218178014296",
+    "project_id": "gem-mobile-booking-app",
+    "storage_bucket": "gem-mobile-booking-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:218178014296:android:d4a418182aabc11e7cce2d",
+        "android_client_info": {
+          "package_name": "com.nti.gem_mobile_booking_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "218178014296-ibd6kba9ddmtt6f96cl65digf8g9mok2.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nti.gem_mobile_booking_app",
+            "certificate_hash": "b7d3885a69069f078525f90f8aebbfefb0edac0b"
+          }
+        },
+        {
+          "client_id": "218178014296-8var1h7f341pv0cnnfm9cdtr5qgrgoqd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB9ZBw0sB21BCzKtSgAyrxfA_UXQWIqyyo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "218178014296-8var1h7f341pv0cnnfm9cdtr5qgrgoqd.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

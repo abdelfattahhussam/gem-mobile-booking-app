@@ -1,0 +1,25 @@
+{
+    "flutter":  {
+                    "platforms":  {
+                                      "android":  {
+                                                      "default":  {
+                                                                      "projectId":  "gem-mobile-booking-app",
+                                                                      "appId":  "1:218178014296:android:d4a418182aabc11e7cce2d",
+                                                                      "fileOutput":  "android/app/google-services.json"
+                                                                  }
+                                                  },
+                                      "dart":  {
+                                                   "lib/firebase_options.dart":  {
+                                                                                     "projectId":  "gem-mobile-booking-app",
+                                                                                     "configurations":  {
+                                                                                                            "android":  "1:218178014296:android:d4a418182aabc11e7cce2d"
+                                                                                                        }
+                                                                                 }
+                                               }
+                                  }
+                },
+    "firestore":  {
+                      "rules":  "firestore.rules",
+                      "indexes":  "firestore.indexes.json"
+                  }
+}
