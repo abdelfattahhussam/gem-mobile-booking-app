@@ -10,7 +10,16 @@
 	"observability": {
 		"enabled": true
 	},
-	"upload_source_maps": true
+	"upload_source_maps": true,
+        // LOCAL TESTING ONLY. Replace this placeholder before remote use.
+        "d1_databases": [
+            {
+                "binding": "DB",
+                "database_name": "gem-booking-local",
+                "database_id": "00000000-0000-4000-8000-000000000001",
+                "migrations_dir": "migrations"
+            }
+        ]
 	/**
 	 * Smart Placement
 	 * https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement

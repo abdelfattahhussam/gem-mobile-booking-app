@@ -4,6 +4,8 @@ import {
   verifyFirebaseIdToken,
 } from "./firebase-auth";
 
+import { handleBookingRoutes } from "./booking-routes";
+
 function jsonResponse(
   body: Record<string, unknown>,
   status = 200,
@@ -59,7 +61,7 @@ function userDocumentUrl(uid: string): string {
 }
 
 export default {
-  async fetch(request, _env, _ctx): Promise<Response> {
+  async fetch(request, env, _ctx): Promise<Response> {
     const url = new URL(request.url);
 
     if (url.pathname === "/" && request.method === "GET") {
@@ -282,6 +284,11 @@ export default {
         { error: "firestore_profile_creation_failed" },
         502,
       );
+    }
+        const bookingResponse = await handleBookingRoutes(request, env, url);
+
+    if (bookingResponse) {
+      return bookingResponse;
     }
 
     return new Response("Not Found", { status: 404 });
