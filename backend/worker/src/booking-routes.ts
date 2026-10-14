@@ -2,6 +2,12 @@ import { verifyFirebaseIdToken } from "./firebase-auth";
 import { cairoNow, listTicketTypes, listUpcomingSlots } from "./catalog";
 import { createHold, parseHoldRequest } from "./holds";
 import { buildQuote, parseQuoteRequest } from "./pricing";
+import {
+  getPaymentAttemptStatus,
+  initiatePaymobPayment,
+  parseInitiatePaymentRequest,
+  processPaymobWebhook,
+} from "./payments";
 
 const MAX_BODY_BYTES = 4096;
 
@@ -188,6 +194,190 @@ export async function handleBookingRoutes(
     } catch {
       return json({ error: "database_error" }, 500);
     }
+  }
+
+  // 1. Paymob Checkout Initiation
+  if (
+    url.pathname === "/api/bookings/payment/initiate" ||
+    url.pathname === "/api/bookings/paymob/initiate"
+  ) {
+    if (request.method !== "POST") {
+      return json({ error: "method_not_allowed" }, 405, { Allow: "POST" });
+    }
+
+    const auth = await authenticate(request);
+    if (auth instanceof Response) return auth;
+
+    const body = await readJson(request);
+    if (body instanceof Response) return body;
+
+    const parsed = parseInitiatePaymentRequest(body);
+    if (!parsed.ok) {
+      return json({ error: parsed.error }, 400);
+    }
+
+    try {
+      const result = await initiatePaymobPayment(
+        env.DB,
+        env as unknown as Record<string, unknown>,
+        auth,
+        parsed.value,
+      );
+
+      if (!result.ok) {
+        return json({ error: result.error }, result.status);
+      }
+
+      return json(
+        {
+          replayed: result.replayed,
+          paymentAttemptId: result.paymentAttemptId,
+          bookingId: result.bookingId,
+          checkoutUrl: result.checkoutUrl,
+          clientSecret: result.clientSecret,
+          status: result.status,
+          amountPiasters: result.amountPiasters,
+          currency: result.currency,
+          holdExpiresAt: result.holdExpiresAt,
+        },
+        result.replayed ? 200 : 201,
+      );
+    } catch {
+      return json({ error: "database_error" }, 500);
+    }
+  }
+
+  // 2. Paymob Webhook Callback
+  if (
+    url.pathname === "/api/payments/paymob/webhook" ||
+    url.pathname === "/api/paymob/webhook"
+  ) {
+    if (request.method !== "POST") {
+      return json({ error: "method_not_allowed" }, 405, { Allow: "POST" });
+    }
+
+    const body = await readJson(request);
+    if (body instanceof Response) return body;
+
+    try {
+      const result = await processPaymobWebhook(
+        env.DB,
+        env as unknown as Record<string, unknown>,
+        url,
+        body,
+      );
+
+      if (!result.ok) {
+        return json({ error: result.error }, result.status);
+      }
+
+      return json(
+        {
+          success: true,
+          replayed: result.replayed ?? false,
+          paymentStatus: result.paymentStatus,
+          bookingStatus: result.bookingStatus,
+          bookingConfirmed: result.bookingConfirmed ?? false,
+          ...(result.error ? { reason: result.error } : {}),
+        },
+        200,
+      );
+    } catch {
+      return json({ error: "database_error" }, 500);
+    }
+  }
+
+  // 3. Authenticated Payment Status
+  const paymentStatusMatch = url.pathname.match(
+    /^\/api\/payments\/([^/]+)\/status$/,
+  );
+
+  const isQueryPaymentStatus =
+    url.pathname === "/api/bookings/payment/status" ||
+    url.pathname === "/api/payments/status";
+
+  if (paymentStatusMatch || isQueryPaymentStatus) {
+    if (request.method !== "GET") {
+      return json({ error: "method_not_allowed" }, 405, { Allow: "GET" });
+    }
+
+    const auth = await authenticate(request);
+    if (auth instanceof Response) return auth;
+
+    const paymentAttemptId = paymentStatusMatch
+      ? paymentStatusMatch[1]
+      : url.searchParams.get("paymentAttemptId");
+
+    if (!paymentAttemptId || paymentAttemptId.trim().length === 0) {
+      return json({ error: "missing_payment_attempt_id" }, 400);
+    }
+
+    try {
+      const result = await getPaymentAttemptStatus(
+        env.DB,
+        auth,
+        paymentAttemptId.trim(),
+      );
+
+      if (!result.ok) {
+        return json({ error: result.error }, result.status);
+      }
+
+      return json({
+        paymentAttemptId: result.paymentAttemptId,
+        bookingId: result.bookingId,
+        paymentStatus: result.paymentStatus,
+        bookingStatus: result.bookingStatus,
+        amountPiasters: result.amountPiasters,
+        currency: result.currency,
+        checkoutUrl: result.checkoutUrl,
+        holdExpiresAt: result.holdExpiresAt,
+        ticketToken: result.ticketToken,
+        error: result.error,
+      });
+    } catch {
+      return json({ error: "database_error" }, 500);
+    }
+  }
+
+  // 4. Paymob Redirection Return (User-facing redirect landing page)
+  if (
+    url.pathname === "/api/payments/paymob/return" ||
+    url.pathname === "/payment/complete"
+  ) {
+    if (request.method !== "GET") {
+      return json({ error: "method_not_allowed" }, 405, { Allow: "GET" });
+    }
+
+    return new Response(
+      `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GEM Booking - Payment Status</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 40px 20px; background: #0f141c; color: #fff; }
+    .card { max-width: 420px; margin: 0 auto; background: #1b2230; padding: 30px; border-radius: 12px; }
+    h1 { font-size: 20px; margin-bottom: 12px; }
+    p { color: #a0aec0; font-size: 14px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Payment Finished</h1>
+    <p>Please return to the GEM Mobile Booking app to view your booking confirmation and tickets.</p>
+  </div>
+</body>
+</html>`,
+      {
+        status: 200,
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-store",
+        },
+      },
+    );
   }
 
   return null;

@@ -1,0 +1,22 @@
+# Paymob Test-Mode Configuration (Egypt)
+# Copy this file to .dev.vars for local wrangler dev testing.
+# NEVER commit .dev.vars with actual secrets.
+
+# Paymob Base URL for Egypt (defaults to https://accept.paymob.com if unset)
+PAYMOB_BASE_URL="https://accept.paymob.com"
+
+# Secret Key from Paymob Dashboard -> Settings -> API Keys (begins with sk_test_...)
+PAYMOB_SECRET_KEY="sk_test_placeholder"
+
+# Public Key from Paymob Dashboard -> Settings -> API Keys (begins with pk_test_...)
+PAYMOB_PUBLIC_KEY="pk_test_placeholder"
+
+# HMAC Secret from Paymob Dashboard -> Settings -> API Keys
+PAYMOB_HMAC_SECRET="hmac_secret_placeholder"
+
+# Payment Integration ID for Cards/Checkout (candidate test ID 5985812)
+PAYMOB_INTEGRATION_ID="5985812"
+
+# Public base URL of the Worker (used to build notification_url and redirection_url)
+# When testing webhooks with Paymob, set to a public HTTPS tunnel (e.g. ngrok / cloudflared).
+APP_URL="http://localhost:8787"

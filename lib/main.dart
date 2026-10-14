@@ -22,6 +22,8 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 
 import 'package:timezone/timezone.dart' as tz;
 
+import 'features/booking/presentation/booking_checkout_page.dart';
+import 'features/booking/services/booking_api_service.dart';
 import 'firebase_options.dart';
 
 import 'l10n/app_localizations.dart';
@@ -1024,6 +1026,26 @@ class _GoogleSignInTestPageState extends State<GoogleSignInTestPage> {
     }
   }
 
+  void _openBookingCheckout(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => BookingCheckoutPage(
+          apiService: BookingApiService(
+            dio: _dio,
+            baseUrl: 'http://127.0.0.1:8787',
+            tokenProvider: () async {
+              try {
+                return await _getFirebaseIdToken();
+              } catch (_) {
+                return null;
+              }
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -1055,7 +1077,24 @@ class _GoogleSignInTestPageState extends State<GoogleSignInTestPage> {
 
               Text(l10n.welcomeMessage, textAlign: TextAlign.center),
 
-              const SizedBox(height: 24),
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFD4AF37),
+                  foregroundColor: Colors.black,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 14,
+                  ),
+                ),
+                onPressed: () => _openBookingCheckout(context),
+                icon: const Icon(Icons.confirmation_num),
+                label: const Text(
+                  'Book Tickets & Paymob Checkout',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                ),
+              ),
+
+              const SizedBox(height: 16),
 
               ElevatedButton(
                 onPressed: _isLoading || widget.googleInitError != null
