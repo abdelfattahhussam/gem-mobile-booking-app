@@ -104,9 +104,12 @@ export interface QuoteLine {
 }
 
 export interface Quote {
+  slotId: string;
   slot: { id: string; date: string; startTime: string };
   items: QuoteLine[];
   visitorCount: number;
+  subtotalPiasters: number;
+  discountPiasters: number;
   totalPiasters: number;
   currency: "EGP";
   remainingCapacity: number;
@@ -188,9 +191,12 @@ export async function buildQuote(
   return {
     ok: true,
     quote: {
+      slotId: slot.id,
       slot: { id: slot.id, date: slot.visit_date, startTime: slot.start_time },
       items: lines,
       visitorCount,
+      subtotalPiasters: totalPiasters,
+      discountPiasters: 0,
       totalPiasters,
       currency: "EGP",
       remainingCapacity: slot.remaining,

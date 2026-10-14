@@ -146,12 +146,29 @@ class QuoteResult {
   });
 
   factory QuoteResult.fromJson(Map<String, dynamic> json) {
+    final rawSlotId = json['slotId'] ??
+        (json['slot'] is Map
+            ? (json['slot'] as Map<String, dynamic>)['id']
+            : null) ??
+        (json['slot'] is String ? json['slot'] : null) ??
+        json['slot_id'];
+
+    if (rawSlotId == null || (rawSlotId is String && rawSlotId.isEmpty)) {
+      throw const FormatException('Missing required slotId in quote response');
+    }
+
+    final totalPiasters = (json['totalPiasters'] as num).toInt();
+    final subtotalPiasters =
+        (json['subtotalPiasters'] as num?)?.toInt() ?? totalPiasters;
+    final discountPiasters =
+        (json['discountPiasters'] as num?)?.toInt() ?? 0;
+
     return QuoteResult(
-      slotId: json['slotId'] as String,
+      slotId: rawSlotId as String,
       visitorCount: (json['visitorCount'] as num).toInt(),
-      subtotalPiasters: (json['subtotalPiasters'] as num).toInt(),
-      discountPiasters: (json['discountPiasters'] as num).toInt(),
-      totalPiasters: (json['totalPiasters'] as num).toInt(),
+      subtotalPiasters: subtotalPiasters,
+      discountPiasters: discountPiasters,
+      totalPiasters: totalPiasters,
       currency: json['currency'] as String? ?? 'EGP',
       items: (json['items'] as List<dynamic>? ?? [])
           .map((e) => QuoteItemResult.fromJson(e as Map<String, dynamic>))
@@ -185,14 +202,29 @@ class HoldResult {
 
   factory HoldResult.fromJson(Map<String, dynamic> json, {bool replayed = false}) {
     final hold = json['hold'] as Map<String, dynamic>? ?? json;
+    final bookingId = (hold['bookingId'] ?? hold['booking_id']) as String?;
+    if (bookingId == null || bookingId.isEmpty) {
+      throw const FormatException('Missing required bookingId in hold response');
+    }
+
+    final rawSlotId = hold['slotId'] ??
+        (hold['slot'] is Map
+            ? (hold['slot'] as Map<String, dynamic>)['id']
+            : null) ??
+        (hold['slot'] is String ? hold['slot'] : null) ??
+        hold['slot_id'];
+    if (rawSlotId == null || (rawSlotId is String && rawSlotId.isEmpty)) {
+      throw const FormatException('Missing required slotId in hold response');
+    }
+
     return HoldResult(
-      bookingId: hold['bookingId'] as String,
+      bookingId: bookingId,
       status: hold['status'] as String? ?? 'pending',
-      slotId: hold['slotId'] as String,
-      visitorCount: (hold['visitorCount'] as num).toInt(),
-      totalPiasters: (hold['totalPiasters'] as num).toInt(),
+      slotId: rawSlotId as String,
+      visitorCount: ((hold['visitorCount'] ?? hold['visitor_count']) as num).toInt(),
+      totalPiasters: ((hold['totalPiasters'] ?? hold['total_piasters']) as num).toInt(),
       currency: hold['currency'] as String? ?? 'EGP',
-      holdExpiresAt: (hold['holdExpiresAt'] as num).toInt(),
+      holdExpiresAt: ((hold['holdExpiresAt'] ?? hold['hold_expires_at']) as num).toInt(),
       replayed: json['replayed'] as bool? ?? replayed,
     );
   }

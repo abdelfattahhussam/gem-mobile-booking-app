@@ -272,4 +272,154 @@ void main() {
       expect(find.byType(QrImageView), findsNothing);
     },
   );
+
+  testWidgets(
+    'BookingCheckoutPage succeeds on Review & Lock Hold with real Worker payload (regression)',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+
+      final dio = Dio();
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            if (options.path.endsWith('/api/catalog')) {
+              return handler.resolve(
+                Response(
+                  requestOptions: options,
+                  statusCode: 200,
+                  data: {
+                    'ticketTypes': [
+                      {
+                        'id': 'eg_adult',
+                        'nationalityCategory': 'egyptian',
+                        'visitorType': 'adult',
+                        'nameAr': 'مصر - بالغ',
+                        'nameEn': 'Egyptian - Adult',
+                        'descriptionAr': '',
+                        'descriptionEn': '',
+                        'pricePiasters': 20000,
+                        'currency': 'EGP',
+                        'requiresEligibilityProof': false,
+                        'eligibilityNotesAr': '',
+                        'eligibilityNotesEn': '',
+                      },
+                    ],
+                    'slots': [
+                      {
+                        'id': 'slot_1',
+                        'date': '2026-10-15',
+                        'startTime': '10:00',
+                        'endTime': '12:00',
+                        'capacity': 50,
+                        'remaining': 25,
+                      },
+                    ],
+                  },
+                ),
+              );
+            }
+            if (options.path.endsWith('/api/bookings/quote')) {
+              // Exact Worker payload with nested slot object and no root slotId
+              return handler.resolve(
+                Response(
+                  requestOptions: options,
+                  statusCode: 200,
+                  data: {
+                    'quote': {
+                      'slot': {
+                        'id': 'slot_1',
+                        'date': '2026-10-15',
+                        'startTime': '10:00',
+                      },
+                      'items': [
+                        {
+                          'ticketTypeId': 'eg_adult',
+                          'nameAr': 'مصر - بالغ',
+                          'nameEn': 'Egyptian - Adult',
+                          'nationalityCategory': 'egyptian',
+                          'visitorType': 'adult',
+                          'quantity': 1,
+                          'unitPricePiasters': 20000,
+                          'lineTotalPiasters': 20000,
+                          'requiresEligibilityProof': false,
+                        }
+                      ],
+                      'visitorCount': 1,
+                      'totalPiasters': 20000,
+                      'currency': 'EGP',
+                      'remainingCapacity': 25,
+                      'reservesSeats': false,
+                    },
+                  },
+                ),
+              );
+            }
+            if (options.path.endsWith('/api/bookings/hold')) {
+              return handler.resolve(
+                Response(
+                  requestOptions: options,
+                  statusCode: 201,
+                  data: {
+                    'replayed': false,
+                    'hold': {
+                      'bookingId': 'gem_hold_regression_verified',
+                      'status': 'pending',
+                      'slotId': 'slot_1',
+                      'visitorCount': 1,
+                      'totalPiasters': 20000,
+                      'currency': 'EGP',
+                      'holdExpiresAt':
+                          (DateTime.now().millisecondsSinceEpoch ~/ 1000) + 600,
+                      'items': [
+                        {
+                          'ticketTypeId': 'eg_adult',
+                          'nameAr': 'مصر - بالغ',
+                          'nameEn': 'Egyptian - Adult',
+                          'quantity': 1,
+                          'unitPricePiasters': 20000,
+                          'lineTotalPiasters': 20000,
+                        }
+                      ],
+                    },
+                  },
+                ),
+              );
+            }
+            return handler.next(options);
+          },
+        ),
+      );
+
+      final realApiService = BookingApiService(
+        dio: dio,
+        baseUrl: 'http://127.0.0.1:8787',
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BookingCheckoutPage(apiService: realApiService),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Ensure catalog loaded
+      expect(find.text('Review & Lock Hold'), findsOneWidget);
+
+      // Tap Review & Lock Hold
+      await tester.ensureVisible(find.text('Review & Lock Hold'));
+      await tester.tap(find.text('Review & Lock Hold'));
+      await tester.pumpAndSettle();
+
+      // Must NOT show "Failed to hold booking: type 'Null' is not a subtype of type 'String' in type cast"
+      expect(find.textContaining('type \'Null\' is not a subtype of type \'String\''), findsNothing);
+      expect(find.textContaining('Failed to hold booking'), findsNothing);
+
+      // Verify hold was created and card rendered successfully
+      expect(find.text('Hold Status'), findsOneWidget);
+      expect(find.textContaining('gem_hold_regression_verified'), findsOneWidget);
+      expect(find.text('Pay with Paymob (Test)'), findsOneWidget);
+    },
+  );
 }

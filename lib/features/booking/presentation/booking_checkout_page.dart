@@ -159,8 +159,13 @@ class _BookingCheckoutPageState extends State<BookingCheckoutPage>
       );
 
       // 2. Create Hold
-      final idempotencyKey =
-          'hold-${DateTime.now().millisecondsSinceEpoch}-${_selectedSlot!.id}';
+      final slotKeyPart =
+          _selectedSlot!.id.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
+      var idempotencyKey =
+          'hold-${DateTime.now().millisecondsSinceEpoch}-$slotKeyPart';
+      if (idempotencyKey.length > 64) {
+        idempotencyKey = idempotencyKey.substring(0, 64);
+      }
       final hold = await widget.apiService.createHold(
         slotId: _selectedSlot!.id,
         items: _selectedItems,

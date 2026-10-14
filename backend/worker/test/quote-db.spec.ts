@@ -101,7 +101,10 @@ describe("buildQuote on a real D1 database", () => {
 
     if (!result.ok) throw new Error(result.error);
 
+    expect(result.quote.slotId).toBe("s1");
     expect(result.quote.totalPiasters).toBe(60000);
+    expect(result.quote.subtotalPiasters).toBe(60000);
+    expect(result.quote.discountPiasters).toBe(0);
     expect(result.quote.visitorCount).toBe(3);
     expect(result.quote.remainingCapacity).toBe(100);
     expect(result.quote.reservesSeats).toBe(false);

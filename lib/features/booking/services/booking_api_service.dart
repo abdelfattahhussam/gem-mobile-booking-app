@@ -72,7 +72,11 @@ class BookingApiService {
     }
 
     final data = response.data as Map<String, dynamic>;
-    return QuoteResult.fromJson(data['quote'] as Map<String, dynamic>);
+    final rawQuote = data['quote'];
+    if (rawQuote is! Map) {
+      throw const FormatException('Failed to calculate quote: missing quote object');
+    }
+    return QuoteResult.fromJson(Map<String, dynamic>.from(rawQuote));
   }
 
   /// Creates a temporary booking hold for the user.
