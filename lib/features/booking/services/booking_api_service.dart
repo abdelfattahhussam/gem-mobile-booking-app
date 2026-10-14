@@ -8,7 +8,10 @@ class BookingApiService {
 
   BookingApiService({
     required this.dio,
-    this.baseUrl = 'http://10.0.2.2:8787',
+    this.baseUrl = const String.fromEnvironment(
+      'API_BASE_URL',
+      defaultValue: 'http://127.0.0.1:8787',
+    ),
     this.tokenProvider,
   });
 

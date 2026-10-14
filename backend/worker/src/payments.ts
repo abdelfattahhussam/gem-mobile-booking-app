@@ -229,6 +229,8 @@ export async function initiatePaymobPayment(
           holdExpiresAt: booking.hold_expires_at,
         };
       }
+
+      return { ok: false, status: 409, error: "idempotency_key_already_used" };
     }
   }
 
@@ -357,6 +359,12 @@ export type WebhookProcessResult =
       error: string;
     };
 
+function generateTicketToken(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 export async function processPaymobWebhook(
   db: D1Database,
   env: Record<string, unknown>,
@@ -397,7 +405,10 @@ export async function processPaymobWebhook(
   const paymobOrderId = rawOrder?.id !== undefined ? String(rawOrder.id) : null;
   const amountCents = Number(txnObj.amount_cents);
   const currency = String(txnObj.currency ?? "");
-  const isSuccess = txnObj.success === true;
+  const isSuccess =
+    txnObj.success === true &&
+    txnObj.is_voided !== true &&
+    txnObj.is_refunded !== true;
   const isPending = txnObj.pending === true;
 
   const specialReference = String(
@@ -463,10 +474,7 @@ export async function processPaymobWebhook(
       booking.hold_expires_at > nowSeconds;
 
     if (isHoldValid) {
-      // 64 hex character cryptographically secure ticket token (> 32)
-      const ticketToken =
-        crypto.randomUUID().replace(/-/g, "") +
-        crypto.randomUUID().replace(/-/g, "");
+      const ticketToken = generateTicketToken();
 
       await db.batch([
         db
@@ -560,7 +568,7 @@ export async function processPaymobWebhook(
           `UPDATE bookings
            SET payment_status = 'paymob_test_failed',
                updated_at = unixepoch()
-           WHERE booking_id = ?1`,
+           WHERE booking_id = ?1 AND status = 'pending'`,
         )
         .bind(booking.booking_id),
     ]);
@@ -647,7 +655,7 @@ export async function getPaymentAttemptStatus(
   }
 
   if (row.user_id !== userId) {
-    return { ok: false, status: 403, error: "forbidden" };
+    return { ok: false, status: 404, error: "payment_attempt_not_found" };
   }
 
   const effectiveError =

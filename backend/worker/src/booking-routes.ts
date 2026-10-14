@@ -10,6 +10,7 @@ import {
 } from "./payments";
 
 const MAX_BODY_BYTES = 4096;
+const MAX_WEBHOOK_BODY_BYTES = 262144; // Paymob callbacks are several KB.
 
 function json(
   body: Record<string, unknown>,
@@ -52,10 +53,13 @@ async function authenticate(request: Request): Promise<string | Response> {
 }
 
 // Returns the parsed JSON body, or an error Response.
-async function readJson(request: Request): Promise<unknown | Response> {
+async function readJson(
+  request: Request,
+  maxBytes: number = MAX_BODY_BYTES,
+): Promise<unknown | Response> {
   const text = await request.text();
 
-  if (text.length > MAX_BODY_BYTES) {
+  if (text.length > maxBytes) {
     return json({ error: "request_too_large" }, 413);
   }
 
@@ -256,7 +260,7 @@ export async function handleBookingRoutes(
       return json({ error: "method_not_allowed" }, 405, { Allow: "POST" });
     }
 
-    const body = await readJson(request);
+    const body = await readJson(request, MAX_WEBHOOK_BODY_BYTES);
     if (body instanceof Response) return body;
 
     try {

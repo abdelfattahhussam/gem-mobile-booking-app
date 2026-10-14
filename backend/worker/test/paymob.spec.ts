@@ -872,7 +872,7 @@ describe("getPaymentAttemptStatus", () => {
     });
   });
 
-  it("rejects with 403 forbidden when accessed by a different user", async () => {
+  it("rejects with 404 not-found when accessed by a different user", async () => {
     await createTestBooking("book-auth-chk", "user-1");
 
     const init = await initiatePaymobPayment(
@@ -894,8 +894,8 @@ describe("getPaymentAttemptStatus", () => {
 
     expect(result).toEqual({
       ok: false,
-      status: 403,
-      error: "forbidden",
+      status: 404,
+      error: "payment_attempt_not_found",
     });
   });
 
