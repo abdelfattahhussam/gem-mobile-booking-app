@@ -15,7 +15,7 @@
         android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
-        android:label="gem_mobile_booking_app"
+        android:label="GEM"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
 

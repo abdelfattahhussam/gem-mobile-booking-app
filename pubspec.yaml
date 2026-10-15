@@ -38,12 +38,58 @@ dependencies:
   timezone: 0.11.2
   flutter_timezone: 5.1.1
   url_launcher: ^6.3.3
+  flutter_svg: ^2.3.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_native_splash: ^2.4.8
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   generate: true
   uses-material-design: true
+
+  assets:
+    - assets/images/gem_background.svg
+    - assets/images/gem_logo.png
+    - assets/images/gem_background_pattern.png
+    - assets/images/native_splash_logo.png
+    - assets/images/ankh_icon.png
+    - assets/images/onboarding_background.png
+    - assets/images/onboarding_1.png
+    - assets/images/onboarding_2.png
+    - assets/images/onboarding_3.png
+    - assets/images/onboarding_star.png
+    - assets/images/onboarding_star_white.png
+    - assets/images/onboarding_gem_logo.png
+    - assets/images/gem_app_icon.png
+    - assets/images/gem_app_icon_foreground.png
+
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo.ttf
+
+flutter_native_splash:
+  color: "#FFFCF0"
+  image: assets/images/gem_logo.png
+  android: true
+  ios: false
+  web: false
+  android_gravity: center
+
+  android_12:
+    color: "#FFFCF0"
+    image: assets/images/native_splash_logo.png
+    icon_background_color: "#FFFCF0"
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/images/gem_app_icon.png
+  adaptive_icon_background: "#FFFCF0"
+  adaptive_icon_foreground: assets/images/gem_app_icon_foreground.png
+  adaptive_icon_foreground_inset: 16
+  min_sdk_android: 21
