@@ -1,4 +1,3 @@
-
 name: gem_mobile_booking_app
 description: "A new Flutter project."
 publish_to: 'none'
@@ -53,11 +52,14 @@ flutter:
   uses-material-design: true
 
   assets:
+    # Existing GEM assets
     - assets/images/gem_background.svg
     - assets/images/gem_logo.png
     - assets/images/gem_background_pattern.png
     - assets/images/native_splash_logo.png
     - assets/images/ankh_icon.png
+
+    # Onboarding assets
     - assets/images/onboarding_background.png
     - assets/images/onboarding_1.png
     - assets/images/onboarding_2.png
@@ -65,12 +67,35 @@ flutter:
     - assets/images/onboarding_star.png
     - assets/images/onboarding_star_white.png
     - assets/images/onboarding_gem_logo.png
+
+    # App icon assets
     - assets/images/gem_app_icon.png
     - assets/images/gem_app_icon_foreground.png
     - assets/icons/eye.svg
     - assets/icons/eye-slash.svg
     - assets/icons/chevron-down.svg
     - assets/icons/google_g.svg
+
+    # Home - Gallery
+    - assets/images/home/gallery/gem_exterior_night.jpg
+    - assets/images/home/gallery/gem_pyramid_interior.jpg
+    - assets/images/home/gallery/grand_staircase.jpg
+    - assets/images/home/gallery/seated_statues.jpg
+
+    # Home - Articles
+    - assets/images/home/articles/tutankhamun_mask.png
+    - assets/images/home/articles/ramses_ii_gem.jpg
+
+    # Home - Tickets
+    - assets/images/home/tickets/admission_ticket.png
+
+    # Home - Bottom Navigation
+    - assets/icons/home/navigation/home_active.png
+    - assets/icons/home/navigation/explore.svg
+    - assets/icons/home/navigation/scan_qr.png
+    - assets/icons/home/navigation/booking.png
+    - assets/icons/home/navigation/profile.png
+    - assets/images/home/gem_wordmark.png
 
   fonts:
     - family: Cairo

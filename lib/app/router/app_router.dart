@@ -1,4 +1,4 @@
-﻿import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/cubit/forgot_password_cubit.dart';
@@ -8,6 +8,7 @@ import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/auth/presentation/screens/sign_in_screen.dart';
 import '../../features/auth/presentation/screens/sign_up_screen.dart';
 import '../../features/home/presentation/home_placeholder_page.dart';
+import '../../features/home/presentation/home_shell_page.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/splash/presentation/splash_screen.dart';
 import '../di/service_locator.dart';
@@ -20,6 +21,7 @@ abstract final class RoutePaths {
   static const String signUp = '/signup';
   static const String forgotPassword = '/forgot-password';
   static const String home = '/home';
+  static const String diagnostics = '/diagnostics';
 }
 
 /// Builds the application router.
@@ -65,6 +67,10 @@ GoRouter createAppRouter({String? googleInitError}) {
       ),
       GoRoute(
         path: RoutePaths.home,
+        builder: (context, state) => const HomeShellPage(),
+      ),
+      GoRoute(
+        path: RoutePaths.diagnostics,
         builder: (context, state) =>
             GoogleSignInTestPage(googleInitError: googleInitError),
       ),
