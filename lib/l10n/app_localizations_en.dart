@@ -194,4 +194,175 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorSignUpCleanup =>
       'We could not finish setting up your account. Please contact support';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navExplore => 'Explore';
+
+  @override
+  String get navScan => 'Scan QR';
+
+  @override
+  String get navBooking => 'Booking';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String get homeWordmarkLabel => 'GEM logo';
+
+  @override
+  String get homeRecentTickets => 'Recent tickets';
+
+  @override
+  String get homeBookTour => 'Book a tour';
+
+  @override
+  String get homeGallery => 'Gallery';
+
+  @override
+  String get homeAboutBooking => 'About Booking';
+
+  @override
+  String get homeAboutBookingBody =>
+      'Our integrated booking service is your direct gateway to an unforgettable historical journey, enjoy a seamless and secure experience, allowing you to easily browse select from a range of tour options, and complete your booking all in one place. We offer instant confirmation and digital tickets for your convenience, ensuring your visit to the Grand Egyptian Museum begins with ease and excitement.';
+
+  @override
+  String get homeArticles => 'Articles';
+
+  @override
+  String get homeSeeAll => 'See all';
+
+  @override
+  String get homeSeeMore => 'see more..';
+
+  @override
+  String get homeGuidedTourTicket => 'Guided tour ticket';
+
+  @override
+  String get homeAdmissionTicket => 'Admission ticket';
+
+  @override
+  String get homeComingSoon => 'Coming soon';
+
+  @override
+  String get homeEmptyTickets =>
+      'You don\'t have any tickets yet. Book your first visit and it will appear here.';
+
+  @override
+  String get homeTicketArtworkLabel => 'Admission ticket artwork';
+
+  @override
+  String homeGalleryImageLabel(int index) {
+    return 'Gallery image $index';
+  }
+
+  @override
+  String get tutankhamunImageLabel => 'Tutankhamun golden mask';
+
+  @override
+  String get ramsesImageLabel => 'Ramses II statue at GEM';
+
+  @override
+  String get exploreTitle => 'Explore GEM';
+
+  @override
+  String get exploreHeadline => 'Explore the Museum';
+
+  @override
+  String get exploreBody =>
+      'Interactive maps and artifact guides are coming soon.';
+
+  @override
+  String get scanTitle => 'Scan QR Code';
+
+  @override
+  String get scanHeadline => 'Artifact & Entry Scanner';
+
+  @override
+  String get scanBody => 'Scan QR codes beside museum exhibits or on tickets.';
+
+  @override
+  String get bookingCheckoutCta => 'Book Tickets & Checkout';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get profileGuestName => 'Guest Visitor';
+
+  @override
+  String get profileSignedIn => 'Logged in to GEM';
+
+  @override
+  String get profileGuestPrompt =>
+      'Sign in to access your tickets and saved favorites.';
+
+  @override
+  String get profileSignInButton => 'Sign In / Register';
+
+  @override
+  String galleryViewerCounter(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
+  String get ticketDetailsTitle => 'Ticket details';
+
+  @override
+  String get ticketVisitDate => 'Visit date';
+
+  @override
+  String get ticketTypeLabel => 'Ticket type';
+
+  @override
+  String get ticketStatus => 'Status';
+
+  @override
+  String get ticketReference => 'Booking reference';
+
+  @override
+  String get ticketTotal => 'Total';
+
+  @override
+  String get ticketDateUnavailable => 'Date unavailable';
+
+  @override
+  String get ticketNotFound => 'We could not find this ticket.';
+
+  @override
+  String get ticketStatusPending => 'Pending';
+
+  @override
+  String get ticketStatusConfirmed => 'Confirmed';
+
+  @override
+  String get ticketStatusExpired => 'Expired';
+
+  @override
+  String get articleTutankhamunTitle => 'Tutankhamun, the Boy King';
+
+  @override
+  String get articleTutankhamunPreview =>
+      'Tutankhamun, often called the \"Boy King,\" ascended to the throne of Egypt around the age of nine and ruled. His reign was relatively minor politically, focused on restoring the traditional polytheistic religion and the power of the old gods after the radical monotheistic revolution of his predecessor, Akhenaten. Despite his short and unremarkable rule, his name became a global phenomenon centuries after his death.';
+
+  @override
+  String get articleTutankhamunBody =>
+      'Tutankhamun became pharaoh of Egypt around 1332 BCE, when he was only nine years old. Born as Tutankhaten, he inherited a kingdom reshaped by his father Akhenaten, who had abandoned the traditional gods in favour of the sun disc Aten.\n\nEarly in his reign the young king restored the old religious order: the priesthood of Amun was re-established, the capital returned to Thebes, and the monuments of the ancient gods were repaired. These changes earned him a lasting historical significance far beyond the length of his rule.\n\nTutankhamun died young, around the age of nineteen, and was buried in a small tomb in the Valley of the Kings. Because that tomb escaped the worst of the ancient robberies, it was found almost intact in 1922 by Howard Carter, and its dazzling golden death mask and treasures made Tutankhamun the most famous pharaoh in the world.\n\nToday his treasures are among the highlights of the Grand Egyptian Museum, displayed near the entrance in a gallery that opens directly onto the view of the Great Pyramids of Giza.';
+
+  @override
+  String get articleRamsesTitle => 'Ramses II, the Great';
+
+  @override
+  String get articleRamsesPreview =>
+      'Ramses II, known as Ramses the Great, was the third pharaoh of the Nineteenth Dynasty and is often regarded as the most powerful and celebrated pharaoh of the Egyptian Empire.';
+
+  @override
+  String get articleRamsesBody =>
+      'Ramses II, called Ramses the Great, ruled Egypt for about sixty-six years during the Nineteenth Dynasty, one of the longest reigns in ancient Egyptian history. He led major military campaigns, most famously the Battle of Kadesh against the Hittites, and later sealed one of the earliest known peace treaties.\n\nHe was a builder on an enormous scale. Across Egypt and Nubia he raised temples, cities and colossal statues, including the rock-cut temples of Abu Simbel, and his names and monuments reach from the Nile Delta to the Sudan.\n\nThe Grand Egyptian Museum safeguards his legacy: the museum\'s grand staircase is lined with royal statues, and the colossal statue of Ramses II unearthed at the Ramesseum now greets visitors at the heart of the museum.\n\nRamses II was buried in the Valley of the Kings, and his mummy, discovered in the royal cache at Deir el-Bahari, remains one of the best preserved of all the pharaohs.';
+
+  @override
+  String get articleNotFound => 'We could not find this article.';
 }

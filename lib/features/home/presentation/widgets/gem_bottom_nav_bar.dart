@@ -3,15 +3,12 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Fixed bottom navigation bar for the GEM app matching the Figma visual design.
 ///
-/// Features 5 destinations:
-/// - Home: circular orange button when active with white home icon and no label
-/// - Explore: compass icon with label
-/// - Scan QR: QR scanner icon with label
-/// - Booking: ticket icon with label
-/// - Profile: user icon with label
+/// Destinations are laid out with the ambient text direction, so the bar
+/// follows the selected application locale (LTR for English, RTL for Arabic).
 class GemBottomNavBar extends StatelessWidget {
   const GemBottomNavBar({
     super.key,
@@ -24,6 +21,7 @@ class GemBottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -45,6 +43,7 @@ class GemBottomNavBar extends StatelessWidget {
             children: [
               // 0: Home
               _HomeNavItem(
+                label: l10n.navHome,
                 isSelected: currentIndex == 0,
                 onTap: () => onTap(0),
               ),
@@ -62,7 +61,7 @@ class GemBottomNavBar extends StatelessWidget {
                     BlendMode.srcIn,
                   ),
                 ),
-                label: 'Explore',
+                label: l10n.navExplore,
                 isSelected: currentIndex == 1,
                 onTap: () => onTap(1),
               ),
@@ -78,7 +77,7 @@ class GemBottomNavBar extends StatelessWidget {
                       : AppColors.textSecondary,
                   excludeFromSemantics: true,
                 ),
-                label: 'Scan QR',
+                label: l10n.navScan,
                 isSelected: currentIndex == 2,
                 onTap: () => onTap(2),
               ),
@@ -94,7 +93,7 @@ class GemBottomNavBar extends StatelessWidget {
                       : AppColors.textSecondary,
                   excludeFromSemantics: true,
                 ),
-                label: 'Booking',
+                label: l10n.navBooking,
                 isSelected: currentIndex == 3,
                 onTap: () => onTap(3),
               ),
@@ -110,7 +109,7 @@ class GemBottomNavBar extends StatelessWidget {
                       : AppColors.textSecondary,
                   excludeFromSemantics: true,
                 ),
-                label: 'Profile',
+                label: l10n.navProfile,
                 isSelected: currentIndex == 4,
                 onTap: () => onTap(4),
               ),
@@ -124,10 +123,12 @@ class GemBottomNavBar extends StatelessWidget {
 
 class _HomeNavItem extends StatelessWidget {
   const _HomeNavItem({
+    required this.label,
     required this.isSelected,
     required this.onTap,
   });
 
+  final String label;
   final bool isSelected;
   final VoidCallback onTap;
 
@@ -169,9 +170,9 @@ class _HomeNavItem extends StatelessWidget {
                       excludeFromSemantics: true,
                     ),
                     const SizedBox(height: 3),
-                    const Text(
-                      'Home',
-                      style: TextStyle(
+                    Text(
+                      label,
+                      style: const TextStyle(
                         fontFamily: AppTextStyles.cairoFontFamily,
                         fontSize: 10,
                         fontWeight: FontWeight.w500,

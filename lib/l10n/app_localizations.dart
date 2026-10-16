@@ -451,6 +451,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We could not finish setting up your account. Please contact support'**
   String get errorSignUpCleanup;
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get navExplore;
+
+  /// No description provided for @navScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR'**
+  String get navScan;
+
+  /// No description provided for @navBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking'**
+  String get navBooking;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get navProfile;
+
+  /// No description provided for @homeWordmarkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'GEM logo'**
+  String get homeWordmarkLabel;
+
+  /// No description provided for @homeRecentTickets.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent tickets'**
+  String get homeRecentTickets;
+
+  /// No description provided for @homeBookTour.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a tour'**
+  String get homeBookTour;
+
+  /// No description provided for @homeGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get homeGallery;
+
+  /// No description provided for @homeAboutBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'About Booking'**
+  String get homeAboutBooking;
+
+  /// No description provided for @homeAboutBookingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Our integrated booking service is your direct gateway to an unforgettable historical journey, enjoy a seamless and secure experience, allowing you to easily browse select from a range of tour options, and complete your booking all in one place. We offer instant confirmation and digital tickets for your convenience, ensuring your visit to the Grand Egyptian Museum begins with ease and excitement.'**
+  String get homeAboutBookingBody;
+
+  /// No description provided for @homeArticles.
+  ///
+  /// In en, this message translates to:
+  /// **'Articles'**
+  String get homeArticles;
+
+  /// No description provided for @homeSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get homeSeeAll;
+
+  /// No description provided for @homeSeeMore.
+  ///
+  /// In en, this message translates to:
+  /// **'see more..'**
+  String get homeSeeMore;
+
+  /// No description provided for @homeGuidedTourTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Guided tour ticket'**
+  String get homeGuidedTourTicket;
+
+  /// No description provided for @homeAdmissionTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Admission ticket'**
+  String get homeAdmissionTicket;
+
+  /// No description provided for @homeComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get homeComingSoon;
+
+  /// No description provided for @homeEmptyTickets.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have any tickets yet. Book your first visit and it will appear here.'**
+  String get homeEmptyTickets;
+
+  /// No description provided for @homeTicketArtworkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Admission ticket artwork'**
+  String get homeTicketArtworkLabel;
+
+  /// No description provided for @homeGalleryImageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery image {index}'**
+  String homeGalleryImageLabel(int index);
+
+  /// No description provided for @tutankhamunImageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tutankhamun golden mask'**
+  String get tutankhamunImageLabel;
+
+  /// No description provided for @ramsesImageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramses II statue at GEM'**
+  String get ramsesImageLabel;
+
+  /// No description provided for @exploreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore GEM'**
+  String get exploreTitle;
+
+  /// No description provided for @exploreHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore the Museum'**
+  String get exploreHeadline;
+
+  /// No description provided for @exploreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Interactive maps and artifact guides are coming soon.'**
+  String get exploreBody;
+
+  /// No description provided for @scanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR Code'**
+  String get scanTitle;
+
+  /// No description provided for @scanHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Artifact & Entry Scanner'**
+  String get scanHeadline;
+
+  /// No description provided for @scanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR codes beside museum exhibits or on tickets.'**
+  String get scanBody;
+
+  /// No description provided for @bookingCheckoutCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Book Tickets & Checkout'**
+  String get bookingCheckoutCta;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileTitle;
+
+  /// No description provided for @profileGuestName.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest Visitor'**
+  String get profileGuestName;
+
+  /// No description provided for @profileSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged in to GEM'**
+  String get profileSignedIn;
+
+  /// No description provided for @profileGuestPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to access your tickets and saved favorites.'**
+  String get profileGuestPrompt;
+
+  /// No description provided for @profileSignInButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In / Register'**
+  String get profileSignInButton;
+
+  /// No description provided for @galleryViewerCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String galleryViewerCounter(int current, int total);
+
+  /// No description provided for @ticketDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket details'**
+  String get ticketDetailsTitle;
+
+  /// No description provided for @ticketVisitDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit date'**
+  String get ticketVisitDate;
+
+  /// No description provided for @ticketTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket type'**
+  String get ticketTypeLabel;
+
+  /// No description provided for @ticketStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get ticketStatus;
+
+  /// No description provided for @ticketReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking reference'**
+  String get ticketReference;
+
+  /// No description provided for @ticketTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get ticketTotal;
+
+  /// No description provided for @ticketDateUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Date unavailable'**
+  String get ticketDateUnavailable;
+
+  /// No description provided for @ticketNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not find this ticket.'**
+  String get ticketNotFound;
+
+  /// No description provided for @ticketStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get ticketStatusPending;
+
+  /// No description provided for @ticketStatusConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get ticketStatusConfirmed;
+
+  /// No description provided for @ticketStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get ticketStatusExpired;
+
+  /// No description provided for @articleTutankhamunTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tutankhamun, the Boy King'**
+  String get articleTutankhamunTitle;
+
+  /// No description provided for @articleTutankhamunPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Tutankhamun, often called the \"Boy King,\" ascended to the throne of Egypt around the age of nine and ruled. His reign was relatively minor politically, focused on restoring the traditional polytheistic religion and the power of the old gods after the radical monotheistic revolution of his predecessor, Akhenaten. Despite his short and unremarkable rule, his name became a global phenomenon centuries after his death.'**
+  String get articleTutankhamunPreview;
+
+  /// No description provided for @articleTutankhamunBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tutankhamun became pharaoh of Egypt around 1332 BCE, when he was only nine years old. Born as Tutankhaten, he inherited a kingdom reshaped by his father Akhenaten, who had abandoned the traditional gods in favour of the sun disc Aten.\n\nEarly in his reign the young king restored the old religious order: the priesthood of Amun was re-established, the capital returned to Thebes, and the monuments of the ancient gods were repaired. These changes earned him a lasting historical significance far beyond the length of his rule.\n\nTutankhamun died young, around the age of nineteen, and was buried in a small tomb in the Valley of the Kings. Because that tomb escaped the worst of the ancient robberies, it was found almost intact in 1922 by Howard Carter, and its dazzling golden death mask and treasures made Tutankhamun the most famous pharaoh in the world.\n\nToday his treasures are among the highlights of the Grand Egyptian Museum, displayed near the entrance in a gallery that opens directly onto the view of the Great Pyramids of Giza.'**
+  String get articleTutankhamunBody;
+
+  /// No description provided for @articleRamsesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramses II, the Great'**
+  String get articleRamsesTitle;
+
+  /// No description provided for @articleRamsesPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramses II, known as Ramses the Great, was the third pharaoh of the Nineteenth Dynasty and is often regarded as the most powerful and celebrated pharaoh of the Egyptian Empire.'**
+  String get articleRamsesPreview;
+
+  /// No description provided for @articleRamsesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramses II, called Ramses the Great, ruled Egypt for about sixty-six years during the Nineteenth Dynasty, one of the longest reigns in ancient Egyptian history. He led major military campaigns, most famously the Battle of Kadesh against the Hittites, and later sealed one of the earliest known peace treaties.\n\nHe was a builder on an enormous scale. Across Egypt and Nubia he raised temples, cities and colossal statues, including the rock-cut temples of Abu Simbel, and his names and monuments reach from the Nile Delta to the Sudan.\n\nThe Grand Egyptian Museum safeguards his legacy: the museum\'s grand staircase is lined with royal statues, and the colossal statue of Ramses II unearthed at the Ramesseum now greets visitors at the heart of the museum.\n\nRamses II was buried in the Valley of the Kings, and his mummy, discovered in the royal cache at Deir el-Bahari, remains one of the best preserved of all the pharaohs.'**
+  String get articleRamsesBody;
+
+  /// No description provided for @articleNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not find this article.'**
+  String get articleNotFound;
 }
 
 class _AppLocalizationsDelegate

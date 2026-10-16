@@ -77,5 +77,81 @@
   "errorUnknown": "Something went wrong. Please try again",
   "errorServerResponse": "Could not reach the server. Please try again",
   "errorProfileFailed": "We could not set up your account. Please try again",
-  "errorSignUpCleanup": "We could not finish setting up your account. Please contact support"
+  "errorSignUpCleanup": "We could not finish setting up your account. Please contact support",
+
+  "navHome": "Home",
+  "navExplore": "Explore",
+  "navScan": "Scan QR",
+  "navBooking": "Booking",
+  "navProfile": "Profile",
+
+  "homeWordmarkLabel": "GEM logo",
+  "homeRecentTickets": "Recent tickets",
+  "homeBookTour": "Book a tour",
+  "homeGallery": "Gallery",
+  "homeAboutBooking": "About Booking",
+  "homeAboutBookingBody": "Our integrated booking service is your direct gateway to an unforgettable historical journey, enjoy a seamless and secure experience, allowing you to easily browse select from a range of tour options, and complete your booking all in one place. We offer instant confirmation and digital tickets for your convenience, ensuring your visit to the Grand Egyptian Museum begins with ease and excitement.",
+  "homeArticles": "Articles",
+  "homeSeeAll": "See all",
+  "homeSeeMore": "see more..",
+  "homeGuidedTourTicket": "Guided tour ticket",
+  "homeAdmissionTicket": "Admission ticket",
+  "homeComingSoon": "Coming soon",
+  "homeEmptyTickets": "You don't have any tickets yet. Book your first visit and it will appear here.",
+  "homeTicketArtworkLabel": "Admission ticket artwork",
+  "homeGalleryImageLabel": "Gallery image {index}",
+  "@homeGalleryImageLabel": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "tutankhamunImageLabel": "Tutankhamun golden mask",
+  "ramsesImageLabel": "Ramses II statue at GEM",
+
+  "exploreTitle": "Explore GEM",
+  "exploreHeadline": "Explore the Museum",
+  "exploreBody": "Interactive maps and artifact guides are coming soon.",
+  "scanTitle": "Scan QR Code",
+  "scanHeadline": "Artifact & Entry Scanner",
+  "scanBody": "Scan QR codes beside museum exhibits or on tickets.",
+  "bookingCheckoutCta": "Book Tickets & Checkout",
+  "profileTitle": "Profile",
+  "profileGuestName": "Guest Visitor",
+  "profileSignedIn": "Logged in to GEM",
+  "profileGuestPrompt": "Sign in to access your tickets and saved favorites.",
+  "profileSignInButton": "Sign In / Register",
+
+  "galleryViewerCounter": "{current} of {total}",
+  "@galleryViewerCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+
+  "ticketDetailsTitle": "Ticket details",
+  "ticketVisitDate": "Visit date",
+  "ticketTypeLabel": "Ticket type",
+  "ticketStatus": "Status",
+  "ticketReference": "Booking reference",
+  "ticketTotal": "Total",
+  "ticketDateUnavailable": "Date unavailable",
+  "ticketNotFound": "We could not find this ticket.",
+  "ticketStatusPending": "Pending",
+  "ticketStatusConfirmed": "Confirmed",
+  "ticketStatusExpired": "Expired",
+
+  "articleTutankhamunTitle": "Tutankhamun, the Boy King",
+  "articleTutankhamunPreview": "Tutankhamun, often called the \"Boy King,\" ascended to the throne of Egypt around the age of nine and ruled. His reign was relatively minor politically, focused on restoring the traditional polytheistic religion and the power of the old gods after the radical monotheistic revolution of his predecessor, Akhenaten. Despite his short and unremarkable rule, his name became a global phenomenon centuries after his death.",
+  "articleTutankhamunBody": "Tutankhamun became pharaoh of Egypt around 1332 BCE, when he was only nine years old. Born as Tutankhaten, he inherited a kingdom reshaped by his father Akhenaten, who had abandoned the traditional gods in favour of the sun disc Aten.\n\nEarly in his reign the young king restored the old religious order: the priesthood of Amun was re-established, the capital returned to Thebes, and the monuments of the ancient gods were repaired. These changes earned him a lasting historical significance far beyond the length of his rule.\n\nTutankhamun died young, around the age of nineteen, and was buried in a small tomb in the Valley of the Kings. Because that tomb escaped the worst of the ancient robberies, it was found almost intact in 1922 by Howard Carter, and its dazzling golden death mask and treasures made Tutankhamun the most famous pharaoh in the world.\n\nToday his treasures are among the highlights of the Grand Egyptian Museum, displayed near the entrance in a gallery that opens directly onto the view of the Great Pyramids of Giza.",
+  "articleRamsesTitle": "Ramses II, the Great",
+  "articleRamsesPreview": "Ramses II, known as Ramses the Great, was the third pharaoh of the Nineteenth Dynasty and is often regarded as the most powerful and celebrated pharaoh of the Egyptian Empire.",
+  "articleRamsesBody": "Ramses II, called Ramses the Great, ruled Egypt for about sixty-six years during the Nineteenth Dynasty, one of the longest reigns in ancient Egyptian history. He led major military campaigns, most famously the Battle of Kadesh against the Hittites, and later sealed one of the earliest known peace treaties.\n\nHe was a builder on an enormous scale. Across Egypt and Nubia he raised temples, cities and colossal statues, including the rock-cut temples of Abu Simbel, and his names and monuments reach from the Nile Delta to the Sudan.\n\nThe Grand Egyptian Museum safeguards his legacy: the museum's grand staircase is lined with royal statues, and the colossal statue of Ramses II unearthed at the Ramesseum now greets visitors at the heart of the museum.\n\nRamses II was buried in the Valley of the Kings, and his mummy, discovered in the royal cache at Deir el-Bahari, remains one of the best preserved of all the pharaohs.",
+  "articleNotFound": "We could not find this article."
 }

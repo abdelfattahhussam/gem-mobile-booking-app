@@ -7,6 +7,7 @@ import '../../features/auth/data/firebase_auth_data_source.dart';
 import '../../features/auth/domain/auth_repository.dart';
 import '../../features/auth/domain/auth_repository_impl.dart';
 import '../../features/auth/presentation/cubit/auth_cubit.dart';
+import '../../features/booking/services/booking_api_service.dart';
 
 final GetIt getIt = GetIt.instance;
 
@@ -50,6 +51,22 @@ Future<void> setupServiceLocator() async {
     () => AuthCubit(
       repository: getIt<AuthRepository>(),
       guestSession: getIt<GuestSessionService>(),
+    ),
+  );
+
+  // Regular ticket booking flow used by the Home screen and the Booking
+  // bottom navigation route.
+  getIt.registerLazySingleton<BookingApiService>(
+    () => BookingApiService(
+      dio: getIt<Dio>(),
+      tokenProvider: () async {
+        try {
+          return await getIt<FirebaseAuthDataSource>()
+              .currentIdToken(forceRefresh: true);
+        } catch (_) {
+          return null;
+        }
+      },
     ),
   );
 }

@@ -1,14 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
+import '../data/gem_content.dart';
+import '../data/user_ticket.dart';
+import '../data/user_tickets_repository.dart';
+import '../../../l10n/app_localizations.dart';
 import 'widgets/home_sections.dart';
 
 /// The GEM Home Screen content widget.
 ///
 /// Builds a responsive, scrollable Flutter layout with the GEM black wordmark,
-/// recent tickets, visit date, book a tour button, gallery, about booking, and articles.
-class HomePage extends StatelessWidget {
+/// recent tickets, book a tour button, gallery, about booking, and articles.
+///
+/// Navigation callbacks are optional: when a callback is omitted the page
+/// routes through the application [GoRouter] (booking checkout, gallery,
+/// articles and ticket details). Tests can inject callbacks instead.
+class HomePage extends StatefulWidget {
   const HomePage({
     super.key,
     this.onBookTour,
@@ -16,6 +26,10 @@ class HomePage extends StatelessWidget {
     this.onAdmissionTicket,
     this.onSeeAllGallery,
     this.onSeeAllArticles,
+    this.onOpenGalleryImage,
+    this.onOpenArticle,
+    this.onOpenTicket,
+    this.ticketsLoader,
   });
 
   final VoidCallback? onBookTour;
@@ -23,6 +37,106 @@ class HomePage extends StatelessWidget {
   final VoidCallback? onAdmissionTicket;
   final VoidCallback? onSeeAllGallery;
   final VoidCallback? onSeeAllArticles;
+  final ValueChanged<int>? onOpenGalleryImage;
+  final ValueChanged<GemArticle>? onOpenArticle;
+  final ValueChanged<UserTicket>? onOpenTicket;
+
+  /// Override for the signed-in user's tickets (defaults to Firestore).
+  final UserTicketsLoader? ticketsLoader;
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  late final Future<List<UserTicket>> _ticketsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticketsFuture = (widget.ticketsLoader ?? loadUserTickets)();
+  }
+
+  void _openBookingFlow() {
+    if (widget.onBookTour != null) {
+      widget.onBookTour!();
+      return;
+    }
+    context.push(RoutePaths.bookingCheckout);
+  }
+
+  void _openAdmissionTicket() {
+    if (widget.onAdmissionTicket != null) {
+      widget.onAdmissionTicket!();
+      return;
+    }
+    context.push(RoutePaths.bookingCheckout);
+  }
+
+  void _showComingSoon() {
+    if (widget.onGuidedTourTicket != null) {
+      widget.onGuidedTourTicket!();
+      return;
+    }
+    final l10n = AppLocalizations.of(context)!;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.homeComingSoon,
+            style: const TextStyle(
+              fontFamily: 'Cairo',
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+            ),
+          ),
+          backgroundColor: AppColors.primary,
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
+  void _openGallery() {
+    if (widget.onSeeAllGallery != null) {
+      widget.onSeeAllGallery!();
+      return;
+    }
+    context.push(RoutePaths.gallery);
+  }
+
+  void _openGalleryImage(int index) {
+    if (widget.onOpenGalleryImage != null) {
+      widget.onOpenGalleryImage!(index);
+      return;
+    }
+    context.push('${RoutePaths.galleryViewer}?index=$index');
+  }
+
+  void _openArticles() {
+    if (widget.onSeeAllArticles != null) {
+      widget.onSeeAllArticles!();
+      return;
+    }
+    context.push(RoutePaths.articles);
+  }
+
+  void _openArticle(GemArticle article) {
+    if (widget.onOpenArticle != null) {
+      widget.onOpenArticle!(article);
+      return;
+    }
+    context.push('/articles/${article.id}');
+  }
+
+  void _openTicket(UserTicket ticket) {
+    if (widget.onOpenTicket != null) {
+      widget.onOpenTicket!(ticket);
+      return;
+    }
+    context.push('/tickets/${ticket.id}', extra: ticket);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +184,8 @@ class HomePage extends StatelessWidget {
               ),
             ),
 
-            // Scrollable home content.
+            // Scrollable home content. The wordmark scrolls away with the
+            // page instead of acting as a sticky header.
             SafeArea(
               bottom: false,
               child: SingleChildScrollView(
@@ -82,29 +197,32 @@ class HomePage extends StatelessWidget {
 
                     const SizedBox(height: 14),
 
-                    // 2. Recent Tickets Section
-                    const RecentTicketsSection(),
-
-                    // 3. Visit Date & Book a tour button
-                    BookATourSection(onBookTour: onBookTour),
+                    // 2-3. Recent tickets, visit date and Book a tour button
+                    _buildTicketsAndBooking(),
 
                     const SizedBox(height: 24),
 
                     // 4. Gallery Section
-                    GallerySection(onSeeAll: onSeeAllGallery),
+                    GallerySection(
+                      onSeeAll: _openGallery,
+                      onImageTap: _openGalleryImage,
+                    ),
 
                     const SizedBox(height: 28),
 
                     // 5. About Booking Section
                     AboutBookingSection(
-                      onGuidedTourTicket: onGuidedTourTicket,
-                      onAdmissionTicket: onAdmissionTicket,
+                      onGuidedTourTicket: _showComingSoon,
+                      onAdmissionTicket: _openAdmissionTicket,
                     ),
 
                     const SizedBox(height: 28),
 
                     // 6. Articles Section
-                    ArticlesSection(onSeeAll: onSeeAllArticles),
+                    ArticlesSection(
+                      onSeeAll: _openArticles,
+                      onArticleTap: _openArticle,
+                    ),
 
                     // Padding for bottom navigation spacing
                     const SizedBox(height: 32),
@@ -116,5 +234,61 @@ class HomePage extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _buildTicketsAndBooking() {
+    return FutureBuilder<List<UserTicket>>(
+      future: _ticketsFuture,
+      builder: (context, snapshot) {
+        final isLoading =
+            snapshot.connectionState != ConnectionState.done;
+        final tickets = snapshot.data ?? const <UserTicket>[];
+        final isEmpty = !isLoading && tickets.isEmpty;
+
+        final RecentTicketsStatus status;
+        if (isLoading) {
+          status = RecentTicketsStatus.loading;
+        } else if (tickets.isEmpty) {
+          status = RecentTicketsStatus.empty;
+        } else {
+          status = RecentTicketsStatus.ready;
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            RecentTicketsSection(
+              status: status,
+              tickets: tickets,
+              onBookTour: _openBookingFlow,
+              onTicketTap: _openTicket,
+            ),
+            // The empty state carries its own "Book a tour" button, so the
+            // dedicated section is only rendered once tickets are known to
+            // exist (or while loading).
+            if (!isEmpty)
+              BookATourSection(
+                visitDate: isLoading ? null : _nextVisitDate(tickets),
+                onBookTour: _openBookingFlow,
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// The earliest upcoming visit date of the user's tickets, if any.
+  static DateTime? _nextVisitDate(List<UserTicket> tickets) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    DateTime? next;
+    for (final ticket in tickets) {
+      final date = ticket.visitDate;
+      if (date == null) continue;
+      if (date.isBefore(today)) continue;
+      if (next == null || date.isBefore(next)) next = date;
+    }
+    return next;
   }
 }
