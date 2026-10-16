@@ -5,6 +5,7 @@ import {
 } from "./firebase-auth";
 
 import { handleBookingRoutes } from "./booking-routes";
+import { handleAuthRoutes } from "./auth-routes";
 
 function jsonResponse(
   body: Record<string, unknown>,
@@ -285,7 +286,13 @@ export default {
         502,
       );
     }
-        const bookingResponse = await handleBookingRoutes(request, env, url);
+        const authResponse = await handleAuthRoutes(request, env, url);
+
+    if (authResponse) {
+      return authResponse;
+    }
+
+    const bookingResponse = await handleBookingRoutes(request, env, url);
 
     if (bookingResponse) {
       return bookingResponse;

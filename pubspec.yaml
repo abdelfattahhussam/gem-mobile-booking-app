@@ -39,6 +39,7 @@ dependencies:
   flutter_timezone: 5.1.1
   url_launcher: ^6.3.3
   flutter_svg: ^2.3.0
+  phone_numbers_parser: ^3.0.0
 
 dev_dependencies:
   flutter_test:
@@ -66,11 +67,19 @@ flutter:
     - assets/images/onboarding_gem_logo.png
     - assets/images/gem_app_icon.png
     - assets/images/gem_app_icon_foreground.png
+    - assets/icons/eye.svg
+    - assets/icons/eye-slash.svg
+    - assets/icons/chevron-down.svg
+    - assets/icons/google_g.svg
 
   fonts:
     - family: Cairo
       fonts:
         - asset: assets/fonts/Cairo.ttf
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/Montserrat-Variable.ttf
+          weight: 400
 
 flutter_native_splash:
   color: "#FFFCF0"

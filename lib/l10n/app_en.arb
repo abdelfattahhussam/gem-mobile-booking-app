@@ -1,7 +1,81 @@
-
 {
   "@@locale": "en",
   "appTitle": "GEM Mobile Booking App",
   "welcomeMessage": "Welcome to the Grand Egyptian Museum",
-  "languageName": "English"
+  "languageName": "English",
+
+  "signUpTitle": "Create your account",
+  "signInTitle": "Sign in\nto your account",
+  "forgotTitle": "Forgot your password?",
+  "forgotSubtitle": "Enter your email and we'll send you a link to reset your password.",
+  "checkEmailTitle": "Check your email",
+  "checkEmailBody": "If an account exists for {email}, we sent a reset link.",
+  "@checkEmailBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+
+  "nameLabel": "Name",
+  "nameHint": "Full name",
+  "emailLabel": "Email",
+  "emailHint": "name@example.com",
+  "phoneLabel": "Phone number",
+  "passwordLabel": "Password",
+  "confirmPasswordLabel": "Confirm Password",
+  "passwordHelper": "Use at least 8 characters",
+
+  "signUpButton": "Sign up",
+  "signInButton": "Sign in",
+  "sendResetLinkButton": "Send reset link",
+  "backToSignInButton": "Back to sign in",
+  "backToSignIn": "Back to Sign in",
+
+  "alreadyHaveAccount": "Already have an account?",
+  "dontHaveAccount": "Don't have an account?",
+  "signInAction": "Sign in",
+  "signUpAction": "Sign up",
+  "continueAsGuest": "Continue as a guest",
+  "continueWithGoogle": "Continue with Google",
+  "orDivider": "or",
+  "useEmailInstead": "Use email instead",
+  "usePhoneInstead": "Use phone number instead",
+  "forgotPasswordLink": "Forgot password?",
+  "resend": "Resend",
+  "resendIn": "Resend in {seconds}s",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "selectCountry": "Select country",
+
+  "errorNameRequired": "Name is required",
+  "errorNameTooShort": "Name is too short",
+  "errorEmailRequired": "Email is required",
+  "errorEmailInvalid": "Enter a valid email address",
+  "errorPhoneRequired": "Phone number is required",
+  "errorPhoneInvalid": "Enter a valid phone number",
+  "errorPasswordRequired": "Password is required",
+  "errorPasswordTooShort": "Use at least 8 characters",
+  "errorConfirmPasswordRequired": "Please confirm your password",
+  "errorPasswordMismatch": "Passwords do not match",
+  "errorInvalidCredentials": "Invalid phone/email or password",
+  "errorEmailAlreadyInUse": "This email is already in use",
+  "errorWeakPassword": "Password is too weak",
+  "errorInvalidEmail": "Enter a valid email address",
+  "errorUserDisabled": "This account has been disabled",
+  "errorTooManyRequests": "Too many attempts. Please try again later",
+  "errorNetwork": "Check your connection and try again",
+  "errorOperationNotAllowed": "This sign-in method is not enabled",
+  "errorAccountExistsWithDifferentCredential": "An account already exists with this email. Sign in with email and password instead",
+  "errorPhoneTaken": "This phone number is already registered",
+  "errorUnknown": "Something went wrong. Please try again",
+  "errorServerResponse": "Could not reach the server. Please try again",
+  "errorProfileFailed": "We could not set up your account. Please try again",
+  "errorSignUpCleanup": "We could not finish setting up your account. Please contact support"
 }

@@ -1,7 +1,81 @@
-
 {
   "@@locale": "ar",
   "appTitle": "تطبيق حجز المتحف المصري الكبير",
   "welcomeMessage": "أهلاً بيك في المتحف المصري الكبير",
-  "languageName": "العربية"
+  "languageName": "العربية",
+
+  "signUpTitle": "أنشئ حسابك",
+  "signInTitle": "تسجيل الدخول\nإلى حسابك",
+  "forgotTitle": "نسيت كلمة المرور؟",
+  "forgotSubtitle": "أدخل بريدك الإلكتروني وسنرسل لك رابطاً لإعادة تعيين كلمة المرور.",
+  "checkEmailTitle": "تحقق من بريدك الإلكتروني",
+  "checkEmailBody": "إذا كان يوجد حساب لهذا البريد {email}، فقد أرسلنا رابط إعادة التعيين.",
+  "@checkEmailBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+
+  "nameLabel": "الاسم",
+  "nameHint": "الاسم الكامل",
+  "emailLabel": "البريد الإلكتروني",
+  "emailHint": "name@example.com",
+  "phoneLabel": "رقم الهاتف",
+  "passwordLabel": "كلمة المرور",
+  "confirmPasswordLabel": "تأكيد كلمة المرور",
+  "passwordHelper": "استخدم 8 أحرف على الأقل",
+
+  "signUpButton": "إنشاء حساب",
+  "signInButton": "تسجيل الدخول",
+  "sendResetLinkButton": "إرسال رابط إعادة التعيين",
+  "backToSignInButton": "العودة إلى تسجيل الدخول",
+  "backToSignIn": "العودة إلى تسجيل الدخول",
+
+  "alreadyHaveAccount": "لديك حساب بالفعل؟",
+  "dontHaveAccount": "ليس لديك حساب؟",
+  "signInAction": "تسجيل الدخول",
+  "signUpAction": "إنشاء حساب",
+  "continueAsGuest": "المتابعة كزائر",
+  "continueWithGoogle": "المتابعة باستخدام Google",
+  "orDivider": "أو",
+  "useEmailInstead": "استخدم البريد الإلكتروني",
+  "usePhoneInstead": "استخدم رقم الهاتف",
+  "forgotPasswordLink": "نسيت كلمة المرور؟",
+  "resend": "إعادة الإرسال",
+  "resendIn": "إعادة الإرسال خلال {seconds} ث",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "selectCountry": "اختر الدولة",
+
+  "errorNameRequired": "الاسم مطلوب",
+  "errorNameTooShort": "الاسم قصير جدًا",
+  "errorEmailRequired": "البريد الإلكتروني مطلوب",
+  "errorEmailInvalid": "أدخل بريدًا إلكترونيًا صالحًا",
+  "errorPhoneRequired": "رقم الهاتف مطلوب",
+  "errorPhoneInvalid": "أدخل رقم هاتف صالحًا",
+  "errorPasswordRequired": "كلمة المرور مطلوبة",
+  "errorPasswordTooShort": "استخدم 8 أحرف على الأقل",
+  "errorConfirmPasswordRequired": "يرجى تأكيد كلمة المرور",
+  "errorPasswordMismatch": "كلمتا المرور غير متطابقتين",
+  "errorInvalidCredentials": "الهاتف أو البريد الإلكتروني أو كلمة المرور غير صحيحة",
+  "errorEmailAlreadyInUse": "هذا البريد الإلكتروني مستخدم بالفعل",
+  "errorWeakPassword": "كلمة المرور ضعيفة جدًا",
+  "errorInvalidEmail": "أدخل بريدًا إلكترونيًا صالحًا",
+  "errorUserDisabled": "تم تعطيل هذا الحساب",
+  "errorTooManyRequests": "محاولات كثيرة. حاول لاحقًا",
+  "errorNetwork": "تحقق من اتصالك بالإنترنت وحاول مرة أخرى",
+  "errorOperationNotAllowed": "طريقة تسجيل الدخول هذه غير مفعّلة",
+  "errorAccountExistsWithDifferentCredential": "يوجد حساب بهذا البريد الإلكتروني. سجّل الدخول باستخدام البريد وكلمة المرور",
+  "errorPhoneTaken": "رقم الهاتف مسجل بالفعل",
+  "errorUnknown": "حدث خطأ ما. حاول مرة أخرى",
+  "errorServerResponse": "تعذر الوصول إلى الخادم. حاول مرة أخرى",
+  "errorProfileFailed": "تعذر إعداد حسابك. حاول مرة أخرى",
+  "errorSignUpCleanup": "تعذر إكمال إعداد الحساب. تواصل مع الدعم"
 }

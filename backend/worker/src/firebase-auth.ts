@@ -20,6 +20,16 @@ const FIREBASE_JWKS = createRemoteJWKSet(
   ),
 );
 
+let keyResolverOverride: JWTVerifyGetKey | null = null;
+
+// Test-only hook so vitest can verify locally signed tokens without
+// reaching Google's JWKS. Never set this in production code paths.
+export function setFirebaseKeyResolverForTesting(
+  resolver: JWTVerifyGetKey | null,
+): void {
+  keyResolverOverride = resolver;
+}
+
 export interface VerifiedFirebaseIdentity {
   uid: string;
   email?: string;
@@ -28,7 +38,7 @@ export interface VerifiedFirebaseIdentity {
 
 export async function verifyFirebaseIdToken(
   token: string,
-  keyResolver: JWTVerifyGetKey = FIREBASE_JWKS,
+  keyResolver: JWTVerifyGetKey = keyResolverOverride ?? FIREBASE_JWKS,
 ): Promise<VerifiedFirebaseIdentity> {
   const { payload, protectedHeader } = await jwtVerify(
     token,
