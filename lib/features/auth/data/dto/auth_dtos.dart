@@ -34,6 +34,8 @@ class UserProfileDto {
     this.name,
     this.email,
     this.phone,
+    this.nationality,
+    this.dateOfBirth,
     this.preferredLanguage,
     this.role,
   });
@@ -42,6 +44,12 @@ class UserProfileDto {
   final String? name;
   final String? email;
   final String? phone;
+
+  /// Nationality display name (English) chosen in Personal Info.
+  final String? nationality;
+
+  /// Date of birth as stored by the Worker (`YYYY-MM-DD`).
+  final String? dateOfBirth;
   final String? preferredLanguage;
   final String? role;
 
@@ -51,6 +59,8 @@ class UserProfileDto {
       name: json['name'] as String?,
       email: json['email'] as String?,
       phone: json['phone'] as String?,
+      nationality: json['nationality'] as String?,
+      dateOfBirth: json['dateOfBirth'] as String?,
       preferredLanguage: json['preferredLanguage'] as String?,
       role: json['role'] as String?,
     );

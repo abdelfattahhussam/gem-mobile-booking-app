@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/visit_date_formatter.dart';
+import '../../booking/services/booking_api_service.dart';
 import '../data/gem_content.dart';
 import '../data/user_ticket.dart';
 import '../data/user_tickets_repository.dart';
@@ -10,11 +11,19 @@ import '../../../l10n/app_localizations.dart';
 
 /// Details of a single real ticket of the signed-in user.
 ///
-/// The ticket data comes from Firestore; the supplied admission ticket
-/// artwork is only the visual template and is never treated as proof of a
-/// purchase on its own.
+/// The ticket data comes from the Worker/D1 repository; the supplied
+/// admission ticket artwork is only the visual template and is never
+/// treated as proof of a purchase on its own.
+///
+/// The booking reference (UUID) is intentionally not displayed: it stays
+/// an internal identifier in the models and backend only.
 class TicketDetailsPage extends StatefulWidget {
-  const TicketDetailsPage({super.key, this.ticket, this.ticketId});
+  const TicketDetailsPage({
+    super.key,
+    this.ticket,
+    this.ticketId,
+    this.bookingApiService,
+  });
 
   /// The ticket itself when it was passed through the router.
   final UserTicket? ticket;
@@ -22,12 +31,16 @@ class TicketDetailsPage extends StatefulWidget {
   /// Identifier used to look the ticket up when no data was passed.
   final String? ticketId;
 
+  /// Override for the cancel API (tests inject a fake service).
+  final BookingApiService? bookingApiService;
+
   @override
   State<TicketDetailsPage> createState() => _TicketDetailsPageState();
 }
 
 class _TicketDetailsPageState extends State<TicketDetailsPage> {
   Future<UserTicket?>? _lookup;
+  bool _cancelling = false;
 
   @override
   void initState() {
@@ -39,8 +52,7 @@ class _TicketDetailsPageState extends State<TicketDetailsPage> {
     final id = widget.ticketId;
     if (id == null || id.isEmpty) return null;
     try {
-      final tickets = await const FirestoreUserTicketsRepository()
-          .fetchUserTickets();
+      final tickets = await loadUserTickets();
       for (final ticket in tickets) {
         if (ticket.id == id) return ticket;
       }
@@ -48,6 +60,115 @@ class _TicketDetailsPageState extends State<TicketDetailsPage> {
       // Falls through to the localized "not found" message.
     }
     return null;
+  }
+
+  Future<void> _cancelBooking(UserTicket ticket) async {
+    final l10n = AppLocalizations.of(context)!;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierColor: const Color(0x26000000),
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        title: Text(
+          l10n.cancelBookingConfirmTitle,
+          style: const TextStyle(
+            fontFamily: AppTextStyles.cairoFontFamily,
+            fontWeight: FontWeight.w700,
+            fontSize: 18,
+            color: AppColors.textMain,
+          ),
+        ),
+        content: Text(
+          l10n.cancelBookingConfirmBody,
+          style: const TextStyle(
+            fontFamily: AppTextStyles.cairoFontFamily,
+            fontWeight: FontWeight.w400,
+            fontSize: 14,
+            height: 1.5,
+            color: AppColors.textSecondary,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(
+              l10n.cancelBookingNo,
+              style: const TextStyle(
+                fontFamily: AppTextStyles.cairoFontFamily,
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(
+              l10n.cancelBookingYes,
+              style: const TextStyle(
+                fontFamily: AppTextStyles.cairoFontFamily,
+                fontWeight: FontWeight.w700,
+                fontSize: 14,
+                color: AppColors.error,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _cancelling = true);
+    try {
+      await (widget.bookingApiService ?? BookingApiService.defaultInstance())
+          .cancelBooking(bookingId: ticket.id);
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              l10n.cancelBookingSuccess,
+              style: const TextStyle(
+                fontFamily: AppTextStyles.cairoFontFamily,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
+            backgroundColor: AppColors.primary,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      // Pop back; the calling screen refreshes its ticket list on return.
+      Navigator.of(context).pop(true);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _cancelling = false);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              // Surface the backend reason (visit_already_started,
+              // booking_already_used, ...) after the localized message.
+              '${l10n.cancelBookingFailed}: $error',
+              style: const TextStyle(
+                fontFamily: AppTextStyles.cairoFontFamily,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
+            backgroundColor: AppColors.error,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    }
   }
 
   @override
@@ -162,10 +283,6 @@ class _TicketDetailsPageState extends State<TicketDetailsPage> {
                   ),
                 if (statusLabel != null)
                   _DetailRow(label: l10n.ticketStatus, value: statusLabel),
-                _DetailRow(
-                  label: l10n.ticketReference,
-                  value: ticket.id,
-                ),
                 if (totalEgp != null)
                   _DetailRow(
                     label: l10n.ticketTotal,
@@ -175,6 +292,44 @@ class _TicketDetailsPageState extends State<TicketDetailsPage> {
               ],
             ),
           ),
+          // Cancel booking: only offered for confirmed tickets. The
+          // booking reference (UUID) stays internal and is never shown.
+          if (ticket.status == 'confirmed') ...[
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton(
+                onPressed: _cancelling
+                    ? null
+                    : () => _cancelBooking(ticket),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.error,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                child: _cancelling
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text(
+                        l10n.cancelBooking,
+                        style: const TextStyle(
+                          fontFamily: AppTextStyles.cairoFontFamily,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 16,
+                        ),
+                      ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -195,6 +350,8 @@ class _TicketDetailsPageState extends State<TicketDetailsPage> {
         return l10n.ticketStatusPending;
       case 'confirmed':
         return l10n.ticketStatusConfirmed;
+      case 'cancelled':
+        return l10n.ticketStatusCancelled;
       case 'expired':
         return l10n.ticketStatusExpired;
       default:

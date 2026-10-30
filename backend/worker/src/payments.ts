@@ -284,7 +284,10 @@ export async function initiatePaymobPayment(
         billingData: request.billingData,
         items: items.results.map((line) => ({
           name: line.ticket_name_en,
-          amount: line.line_total_piasters,
+          // Paymob requires the per-unit price here and multiplies it by
+          // quantity itself; sending the line total triggers
+          // 406 unmatched_item_prices whenever quantity > 1.
+          amount: line.unit_price_piasters,
           description: line.ticket_name_ar,
           quantity: line.quantity,
         })),

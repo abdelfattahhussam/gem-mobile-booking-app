@@ -37,6 +37,10 @@ String localizeAuthErrorWith(AppLocalizations l10n, String key) {
       return l10n.errorConfirmPasswordRequired;
     case Validators.passwordMismatchKey:
       return l10n.errorPasswordMismatch;
+    case Validators.nationalityRequiredKey:
+      return l10n.errorNationalityRequired;
+    case Validators.dateOfBirthRequiredKey:
+      return l10n.errorDateOfBirthRequired;
 
     // Auth / backend errors.
     case AuthErrorMapper.invalidCredentialsKey:

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../models/booking_models.dart';
 
 class BookingApiService {
@@ -14,6 +15,26 @@ class BookingApiService {
     ),
     this.tokenProvider,
   });
+
+  /// Default wiring used outside the checkout flow (e.g. ticket details):
+  /// local worker base URL + the signed-in user's Firebase ID token.
+  factory BookingApiService.defaultInstance() {
+    return BookingApiService(
+      dio: Dio(
+        BaseOptions(
+          connectTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 10),
+        ),
+      ),
+      tokenProvider: () async {
+        try {
+          return await FirebaseAuth.instance.currentUser?.getIdToken(true);
+        } catch (_) {
+          return null;
+        }
+      },
+    );
+  }
 
   Future<Map<String, String>> _authHeaders() async {
     final headers = <String, String>{
@@ -171,5 +192,29 @@ class BookingApiService {
     }
 
     return PaymentStatusResult.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  /// Cancels the user's own confirmed booking. The Worker verifies
+  /// ownership, confirmation status, check-in state and the visit slot
+  /// before allowing the cancellation.
+  Future<void> cancelBooking({required String bookingId}) async {
+    final headers = await _authHeaders();
+    final response = await dio.post<dynamic>(
+      '$baseUrl/api/bookings/cancel',
+      data: {'bookingId': bookingId},
+      options: Options(
+        headers: headers,
+        responseType: ResponseType.json,
+        validateStatus: (s) => s != null && s < 500,
+      ),
+    );
+
+    if (response.statusCode != 200 || response.data is! Map) {
+      final data = response.data;
+      final error = (data is Map) ? data['error'] : 'Failed to cancel booking';
+      throw Exception(
+        error ?? 'Failed to cancel booking (${response.statusCode})',
+      );
+    }
   }
 }

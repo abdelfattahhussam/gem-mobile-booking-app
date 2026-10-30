@@ -22,6 +22,8 @@ class FakeAuthRepository implements AuthRepository {
   String? lastSignUpEmail;
   String? lastSignUpPhone;
   String? lastSignUpName;
+  String? lastSignUpNationality;
+  String? lastSignUpDateOfBirth;
   String? lastSignInEmail;
   String? lastSignInPhone;
 
@@ -38,11 +40,15 @@ class FakeAuthRepository implements AuthRepository {
     required String phoneE164,
     required String password,
     required String preferredLanguage,
+    required String nationality,
+    required String dateOfBirth,
   }) async {
     signUpCalls += 1;
     lastSignUpName = name;
     lastSignUpEmail = email;
     lastSignUpPhone = phoneE164;
+    lastSignUpNationality = nationality;
+    lastSignUpDateOfBirth = dateOfBirth;
     final error = signUpError;
     if (error != null) {
       throw error;

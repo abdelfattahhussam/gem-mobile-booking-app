@@ -7,13 +7,16 @@ abstract class AuthRepository {
   User? get currentUser;
 
   /// Creates the Firebase account, sets the display name and upserts the
-  /// backend profile. Rolls the account back if the profile cannot be saved.
+  /// backend profile (with nationality and date of birth chosen during
+  /// registration). Rolls the account back if the profile cannot be saved.
   Future<void> signUpWithEmail({
     required String name,
     required String email,
     required String phoneE164,
     required String password,
     required String preferredLanguage,
+    required String nationality,
+    required String dateOfBirth,
   });
 
   Future<void> signInWithEmail({

@@ -96,16 +96,25 @@ class BackendApiClient {
   }
 
   /// `POST /api/users/profile` — idempotent profile upsert (Firebase ID token).
+  ///
+  /// [nationality] and [dateOfBirth] (`YYYY-MM-DD`) are the Personal Info
+  /// additions; both are optional so legacy callers keep working.
   Future<void> upsertProfile({
     required String name,
     String? phone,
     required String preferredLanguage,
+    String? nationality,
+    String? dateOfBirth,
   }) async {
     final response = await _dio.post<dynamic>(
       '$baseUrl/api/users/profile',
       data: {
         'name': name,
         if (phone != null && phone.isNotEmpty) 'phone': phone,
+        if (nationality != null && nationality.isNotEmpty)
+          'nationality': nationality,
+        if (dateOfBirth != null && dateOfBirth.isNotEmpty)
+          'dateOfBirth': dateOfBirth,
         'preferredLanguage': preferredLanguage,
       },
       options: Options(headers: await _authHeaders()),

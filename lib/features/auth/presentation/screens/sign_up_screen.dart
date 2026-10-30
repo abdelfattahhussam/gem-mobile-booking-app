@@ -4,20 +4,23 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/gem_countries.dart';
+import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/app_text_link.dart';
 import '../../../../core/widgets/password_field.dart';
 import '../../../../core/widgets/phone_field.dart';
-import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../auth_messages.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/sign_up_cubit.dart';
-import '../auth_messages.dart';
 import '../widgets/auth_error_banner.dart';
 import '../widgets/auth_scaffold.dart';
 import '../widgets/auth_switch_prompt.dart';
 import '../widgets/auth_title.dart';
+import '../widgets/dob_picker_field.dart';
 import '../widgets/google_auth_button.dart';
+import '../widgets/nationality_picker_field.dart';
 import '../widgets/or_divider.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -44,6 +47,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   String _isoCode = 'EG';
   String _dialCode = '20';
+  String? _nationalityIso;
+  String? _dateOfBirth;
 
   @override
   void dispose() {
@@ -70,6 +75,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
       national: _nationalPhoneController.text,
       isoCode: _isoCode,
       dialCode: _dialCode,
+      nationality: _nationalityIso == null
+          ? null
+          : countryFromIso(_nationalityIso!)?.nameEn,
+      dateOfBirth: _dateOfBirth,
       password: _passwordController.text,
       confirmPassword: _confirmPasswordController.text,
       preferredLanguage: preferredLanguage,
@@ -90,6 +99,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
       _emailFocus.requestFocus();
     } else if (state.phoneErrorKey != null) {
       _phoneFocus.requestFocus();
+    } else if (state.nationalityErrorKey != null ||
+        state.dateOfBirthErrorKey != null) {
+      // The pickers are tapped directly; no focus to move.
     } else if (state.passwordErrorKey != null) {
       _passwordFocus.requestFocus();
     } else if (state.confirmPasswordErrorKey != null) {
@@ -169,6 +181,35 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       errorText: state.phoneErrorKey == null
                           ? null
                           : localizeAuthError(context, state.phoneErrorKey!),
+                    ),
+                    const SizedBox(height: AppDimens.fieldGap),
+                    NationalityPickerField(
+                      label: l10n.profileNationalityLabel,
+                      selectedIsoCode: _nationalityIso,
+                      errorMessage: state.nationalityErrorKey == null
+                          ? null
+                          : localizeAuthError(
+                              context,
+                              state.nationalityErrorKey!,
+                            ),
+                      onChanged: (country) {
+                        setState(() => _nationalityIso = country.isoCode);
+                      },
+                    ),
+                    const SizedBox(height: AppDimens.fieldGap),
+                    DobPickerField(
+                      label: l10n.profileDateOfBirthLabel,
+                      selectedDateKey: _dateOfBirth,
+                      errorMessage: state.dateOfBirthErrorKey == null
+                          ? null
+                          : localizeAuthError(
+                              context,
+                              state.dateOfBirthErrorKey!,
+                            ),
+                      onPicked: (dateKey) {
+                        if (!mounted) return;
+                        setState(() => _dateOfBirth = dateKey);
+                      },
                     ),
                     const SizedBox(height: AppDimens.fieldGap),
                     PasswordField(

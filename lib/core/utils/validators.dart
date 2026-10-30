@@ -16,6 +16,12 @@ abstract final class Validators {
   static const String confirmPasswordRequiredKey =
       'errorConfirmPasswordRequired';
   static const String passwordMismatchKey = 'errorPasswordMismatch';
+  static const String nationalityRequiredKey = 'errorNationalityRequired';
+  static const String dateOfBirthRequiredKey = 'errorDateOfBirthRequired';
+
+// Convenience aliases used by the sign-up cubit submit flow.
+  static const String errorNationalityRequired = nationalityRequiredKey;
+  static const String errorDateOfBirthRequired = dateOfBirthRequiredKey;
 
   static const int minPasswordLength = 8;
   static const int minNameLength = 2;

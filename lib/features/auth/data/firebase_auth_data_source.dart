@@ -62,6 +62,42 @@ class FirebaseAuthDataSource {
 
   Future<void> signOut() => _auth.signOut();
 
+  /// Whether the signed-in user has a local email/password credential
+  /// (only such accounts can change their password in the app).
+  bool hasPasswordCredential() {
+    try {
+      final user = _auth.currentUser;
+      if (user == null) return false;
+      return user.providerData.any(
+        (info) => info.providerId == 'password',
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Re-authenticates with the current password and rotates to the new one.
+  ///
+  /// Only used by the Settings "Change password" screen for email/password
+  /// accounts.
+  Future<void> updatePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final user = _auth.currentUser;
+    final email = user?.email;
+    if (user == null || email == null) {
+      throw StateError('No authenticated email user to update.');
+    }
+    final credential = EmailAuthProvider.credential(
+      email: email,
+      password: currentPassword,
+    );
+    await user.reauthenticateWithCredential(credential);
+    await user.updatePassword(newPassword);
+    await user.getIdToken(true);
+  }
+
   Future<String?> currentIdToken({bool forceRefresh = false}) {
     final user = _auth.currentUser;
     if (user == null) {

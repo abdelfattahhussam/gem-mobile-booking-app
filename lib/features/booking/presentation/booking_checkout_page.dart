@@ -1,11 +1,29 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../app/router/app_router.dart';
 import '../models/booking_models.dart';
 import '../services/booking_api_service.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/app_text_field.dart';
+import '../../../l10n/app_localizations.dart';
+import 'widgets/admission_header.dart';
+import 'widgets/booking_price_bar.dart';
+import 'widgets/booking_slot_fields.dart';
+import 'widgets/important_information_card.dart';
+import 'widgets/ticket_category_tile.dart';
 
+/// GEM admission-ticket booking screen.
+///
+/// The state machine (catalog -> quote -> hold -> Paymob checkout -> payment
+/// status -> confirmed ticket) is preserved from the previous implementation;
+/// only the presentation follows the new admission-ticket design.
 class BookingCheckoutPage extends StatefulWidget {
   final BookingApiService apiService;
 
@@ -21,6 +39,7 @@ class _BookingCheckoutPageState extends State<BookingCheckoutPage>
   bool _isLoadingCatalog = true;
   String? _catalogError;
   CatalogData? _catalog;
+  String? _selectedDate; // slot date string
   VisitSlot? _selectedSlot;
   final Map<String, int> _ticketQuantities = {};
 
@@ -71,6 +90,10 @@ class _BookingCheckoutPageState extends State<BookingCheckoutPage>
     }
   }
 
+  // ------------------------------------------------------------------
+  // Data loading
+  // ------------------------------------------------------------------
+
   Future<void> _loadCatalog() async {
     setState(() {
       _isLoadingCatalog = true;
@@ -83,24 +106,40 @@ class _BookingCheckoutPageState extends State<BookingCheckoutPage>
       setState(() {
         _catalog = catalog;
         _isLoadingCatalog = false;
-        if (catalog.slots.isNotEmpty) {
-          _selectedSlot = catalog.slots.first;
-        }
+        _selectedDate = null;
+        _selectedSlot = null;
+        _ticketQuantities.clear();
         for (final t in catalog.ticketTypes) {
           _ticketQuantities[t.id] = 0;
-        }
-        if (catalog.ticketTypes.isNotEmpty) {
-          _ticketQuantities[catalog.ticketTypes.first.id] = 1;
         }
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _catalogError = 'Failed to load catalog: $e';
+        _catalogError = e.toString();
         _isLoadingCatalog = false;
       });
     }
   }
+
+  // ------------------------------------------------------------------
+  // Navigation
+  // ------------------------------------------------------------------
+
+  /// Returns to Home whether the screen was opened from the Booking tab
+  /// (shell branch, no back stack) or pushed from Home (`/booking/checkout`).
+  void _goBackToHome() {
+    final router = GoRouter.of(context);
+    if (router.canPop()) {
+      router.pop();
+    } else {
+      router.go(RoutePaths.home);
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Derived selection state
+  // ------------------------------------------------------------------
 
   int get _totalVisitorCount {
     return _ticketQuantities.values.fold(0, (sum, q) => sum + q);
@@ -112,6 +151,100 @@ class _BookingCheckoutPageState extends State<BookingCheckoutPage>
         .map((entry) => {'ticketTypeId': entry.key, 'quantity': entry.value})
         .toList();
   }
+
+  /// Estimated total from catalog prices; the server quote on hold
+  /// creation remains the authoritative amount.
+  String get _estimatedTotalLabel {
+    final catalog = _catalog;
+    if (catalog == null) return '0 EGP';
+    var totalPiasters = 0;
+    for (final ticket in catalog.ticketTypes) {
+      totalPiasters +=
+          (_ticketQuantities[ticket.id] ?? 0) * ticket.pricePiasters;
+    }
+    final currency = catalog.ticketTypes.isNotEmpty
+        ? catalog.ticketTypes.first.currency
+        : 'EGP';
+    return '${(totalPiasters / 100.0).toStringAsFixed(0)} $currency';
+  }
+
+  /// Distinct slot dates, in catalog order.
+  List<String> get _availableDates {
+    final dates = <String>[];
+    for (final slot in _catalog?.slots ?? const <VisitSlot>[]) {
+      if (!dates.contains(slot.date)) {
+        dates.add(slot.date);
+      }
+    }
+    return dates;
+  }
+
+  List<VisitSlot> get _slotsForSelectedDate {
+    final date = _selectedDate;
+    if (date == null) return const [];
+    return (_catalog?.slots ?? const <VisitSlot>[])
+        .where((slot) => slot.date == date)
+        .toList();
+  }
+
+  /// Per-type quantity cap derived from the selected slot capacity.
+  int? get _quantityLimit => _selectedSlot?.remaining;
+
+  bool get _hasActiveHold =>
+      _hold != null &&
+      _remainingHoldTime > Duration.zero &&
+      _paymentStatus?.isConfirmed != true;
+
+  bool get _isConfirmed => _paymentStatus?.isConfirmed == true;
+
+  // ------------------------------------------------------------------
+  // Selection handlers
+  // ------------------------------------------------------------------
+
+  void _selectDate(String date) {
+    setState(() {
+      _selectedDate = date;
+      // Drop the chosen slot if it doesn't belong to the new date; the
+      // hold flow always re-validates against the server anyway.
+      if (_selectedSlot != null && _selectedSlot!.date != date) {
+        _selectedSlot = null;
+      }
+      _actionError = null;
+    });
+  }
+
+  void _selectSlot(VisitSlot slot) {
+    setState(() {
+      _selectedSlot = slot;
+      _actionError = null;
+    });
+  }
+
+  void _incrementQuantity(TicketType ticket) {
+    if (_hold != null) return;
+    final current = _ticketQuantities[ticket.id] ?? 0;
+    final limit = _selectedSlot?.remaining;
+    // Respect the selected slot's remaining capacity across all types.
+    if (limit != null && _totalVisitorCount >= limit) return;
+    setState(() {
+      _ticketQuantities[ticket.id] = current + 1;
+      _actionError = null;
+    });
+  }
+
+  void _decrementQuantity(TicketType ticket) {
+    if (_hold != null) return;
+    final current = _ticketQuantities[ticket.id] ?? 0;
+    if (current <= 0) return;
+    setState(() {
+      _ticketQuantities[ticket.id] = current - 1;
+      _actionError = null;
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // Hold countdown
+  // ------------------------------------------------------------------
 
   void _startHoldTimer(DateTime expiresAt) {
     _countdownTimer?.cancel();
@@ -136,13 +269,18 @@ class _BookingCheckoutPageState extends State<BookingCheckoutPage>
     }
   }
 
+  // ------------------------------------------------------------------
+  // Booking flow (unchanged logic)
+  // ------------------------------------------------------------------
+
   Future<void> _createBookingHold() async {
+    final l10n = AppLocalizations.of(context)!;
     if (_selectedSlot == null) {
-      setState(() => _actionError = 'Please select a visit slot.');
+      setState(() => _actionError = l10n.bookingErrorSelectSlot);
       return;
     }
     if (_totalVisitorCount <= 0) {
-      setState(() => _actionError = 'Please select at least 1 ticket.');
+      setState(() => _actionError = l10n.bookingErrorSelectTicket);
       return;
     }
 
@@ -185,13 +323,14 @@ class _BookingCheckoutPageState extends State<BookingCheckoutPage>
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _actionError = 'Failed to hold booking: $e';
+        _actionError = e.toString();
         _isProcessing = false;
       });
     }
   }
 
   Future<void> _initiatePaymobPayment() async {
+    final l10n = AppLocalizations.of(context)!;
     if (_hold == null) return;
 
     final firstName = _firstNameController.text.trim();
@@ -200,9 +339,7 @@ class _BookingCheckoutPageState extends State<BookingCheckoutPage>
     final phone = _phoneController.text.trim();
 
     if (firstName.isEmpty || lastName.isEmpty || email.isEmpty || phone.isEmpty) {
-      setState(
-        () => _actionError = 'Please fill all required billing fields.',
-      );
+      setState(() => _actionError = l10n.bookingErrorBilling);
       return;
     }
 
@@ -239,7 +376,7 @@ class _BookingCheckoutPageState extends State<BookingCheckoutPage>
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _actionError = 'Payment initiation failed: $e';
+        _actionError = e.toString();
         _isProcessing = false;
       });
     }
@@ -294,431 +431,383 @@ class _BookingCheckoutPageState extends State<BookingCheckoutPage>
       if (!mounted) return;
       if (!autoCheck) {
         setState(() {
-          _actionError = 'Failed to verify payment status: $e';
+          _actionError = e.toString();
           _isProcessing = false;
         });
       }
     }
   }
 
+  void _resetForNewBooking() {
+    setState(() {
+      _hold = null;
+      _paymentAttempt = null;
+      _paymentStatus = null;
+      _quote = null;
+      _remainingHoldTime = Duration.zero;
+      _actionError = null;
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // Build
+  // ------------------------------------------------------------------
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('GEM Ticket Booking'),
-        backgroundColor: const Color(0xFF1B2230),
-        foregroundColor: Colors.white,
+      backgroundColor: AppColors.background,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          _buildPatternBackground(),
+          SafeArea(
+            child: _isLoadingCatalog
+                ? const Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  )
+                : _catalogError != null
+                    ? _buildCatalogError()
+                    : _buildContent(),
+          ),
+        ],
       ),
-      backgroundColor: const Color(0xFF0F141C),
-      body: _isLoadingCatalog
-          ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFFD4AF37)),
-            )
-          : _catalogError != null
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24.0),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.error_outline,
-                          color: Colors.redAccent,
-                          size: 48,
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          _catalogError!,
-                          style: const TextStyle(color: Colors.white70),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 16),
-                        ElevatedButton(
-                          onPressed: _loadCatalog,
-                          child: const Text('Retry'),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              : SingleChildScrollView(
-                  padding: const EdgeInsets.all(20.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _buildHeaderCard(),
-                      const SizedBox(height: 20),
-                      if (_paymentStatus?.isConfirmed == true)
-                        _buildConfirmedTicketCard()
-                      else ...[
-                        _buildSlotSelectionCard(),
-                        const SizedBox(height: 20),
-                        _buildTicketSelectionCard(),
-                        const SizedBox(height: 20),
-                        _buildBillingCard(),
-                        const SizedBox(height: 20),
-                        if (_hold != null) _buildHoldStatusCard(),
-                        if (_paymentAttempt != null) _buildPaymentAttemptCard(),
-                        if (_paymentStatus != null &&
-                            !_paymentStatus!.isConfirmed)
-                          _buildUnconfirmedStatusCard(),
-                        const SizedBox(height: 24),
-                        if (_actionError != null) ...[
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: Colors.red.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.redAccent),
-                            ),
-                            child: Text(
-                              _actionError!,
-                              style: const TextStyle(color: Colors.redAccent),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                        ],
-                        _buildActionButtons(),
-                      ],
-                    ],
-                  ),
-                ),
     );
   }
 
-  Widget _buildHeaderCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1B2230),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFD4AF37), width: 1),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: const Color(0xFFD4AF37).withValues(alpha: 0.2),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.museum_outlined,
-              color: Color(0xFFD4AF37),
-              size: 28,
-            ),
+  Widget _buildPatternBackground() {
+    final scale = MediaQuery.sizeOf(context).width / AppDimens.designWidth;
+    return Positioned(
+      left: -279 * scale,
+      top: -11 * scale,
+      width: 844 * scale,
+      height: 844 * scale,
+      child: IgnorePointer(
+        child: Opacity(
+          opacity: 0.035,
+          child: Image.asset(
+            'assets/images/gem_background_pattern.png',
+            fit: BoxFit.fill,
+            filterQuality: FilterQuality.high,
+            excludeFromSemantics: true,
           ),
-          const SizedBox(width: 14),
-          const Expanded(
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCatalogError() {
+    final l10n = AppLocalizations.of(context)!;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.error_outline,
+              color: AppColors.error,
+              size: 44,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.bookingLoadFailed,
+              style: AppTextStyles.subtitle,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            TextButton(
+              onPressed: _loadCatalog,
+              child: Text(l10n.bookingRetry),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContent() {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDimens.screenHorizontalPadding,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Grand Egyptian Museum',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+                const SizedBox(height: 12),
+                AdmissionHeader(onBack: _goBackToHome),
+                const SizedBox(height: 24),
+                if (_isConfirmed)
+                  _buildConfirmedTicketCard()
+                else if (_hold != null)
+                  _buildCheckoutContent()
+                else ...[
+                  _SectionTitle(l10n.bookingSelectTickets),
+                  const SizedBox(height: 12),
+                  ..._buildCategoryTiles(),
+                  const SizedBox(height: 24),
+                  _SectionTitle(l10n.bookingSelectDateTime),
+                  const SizedBox(height: 12),
+                  _buildSlotFields(),
+                  const SizedBox(height: 20),
+                  _SectionTitle(l10n.bookingImportantInformation),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const ImportantInformationCard(),
                   ),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'Official Booking & Paymob Checkout',
-                  style: TextStyle(color: Colors.white70, fontSize: 13),
-                ),
+                  if (_actionError != null) ...[
+                    const SizedBox(height: 12),
+                    _ErrorBanner(message: _actionError!),
+                  ],
+                ],
+                const SizedBox(height: 24),
               ],
             ),
           ),
-        ],
-      ),
+        ),
+        // Pinned price bar only in the selection phase.
+        if (!_isConfirmed && _hold == null)
+          BookingPriceBar(
+            priceLabel: _estimatedTotalLabel,
+            buttonLabel: _isProcessing
+                ? l10n.bookingProcessingHold
+                : l10n.bookingContinue,
+            enabled: _totalVisitorCount > 0 && _selectedSlot != null,
+            isProcessing: _isProcessing,
+            onPressed: _createBookingHold,
+          ),
+      ],
     );
   }
 
-  Widget _buildSlotSelectionCard() {
-    final slots = _catalog?.slots ?? [];
+  List<Widget> _buildCategoryTiles() {
+    final l10n = AppLocalizations.of(context)!;
+    if ((_catalog?.ticketTypes ?? const <TicketType>[]).isEmpty) {
+      return [
+        Text(
+          l10n.bookingNoSlots,
+          style: AppTextStyles.fieldPlaceholder,
+        ),
+      ];
+    }
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1B2230),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Row(
-            children: [
-              Icon(Icons.calendar_today, color: Color(0xFFD4AF37), size: 18),
-              SizedBox(width: 8),
-              Text(
-                '1. Select Visit Slot',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                ),
-              ),
-            ],
+    // Design shows exactly three visible groups. Backend categories are
+    // bucketed (raw values never shown); no ticket type is dropped and
+    // prices/ids stay untouched.
+    final egyptians = <TicketType>[];
+    final arabs = <TicketType>[];
+    final expatriates = <TicketType>[];
+    for (final ticket in _catalog?.ticketTypes ?? const <TicketType>[]) {
+      switch (_categoryGroupIndex(ticket.nationalityCategory)) {
+        case 0:
+          egyptians.add(ticket);
+        case 1:
+          arabs.add(ticket);
+        default:
+          expatriates.add(ticket);
+      }
+    }
+
+    final groups = <(String, List<TicketType>)>[
+      if (egyptians.isNotEmpty) (l10n.bookingCategoryEgyptians, egyptians),
+      if (arabs.isNotEmpty) (l10n.bookingCategoryArabs, arabs),
+      if (expatriates.isNotEmpty)
+        (l10n.bookingCategoryExpatriates, expatriates),
+    ];
+    if (groups.isEmpty) {
+      return [
+        Text(
+          l10n.bookingNoSlots,
+          style: AppTextStyles.fieldPlaceholder,
+        ),
+      ];
+    }
+    return [
+      for (var index = 0; index < groups.length; index++)
+        Padding(
+          padding: EdgeInsets.only(
+            bottom: index == groups.length - 1 ? 0 : 12,
           ),
+          child: TicketCategoryTile(
+            title: groups[index].$1,
+            ticketTypes: groups[index].$2,
+            quantities: _ticketQuantities,
+            maxQuantity: _quantityLimit,
+            onIncrement: _incrementQuantity,
+            onDecrement: _decrementQuantity,
+            initiallyExpanded: index == 0,
+          ),
+        ),
+    ];
+  }
+
+  int _categoryGroupIndex(String category) {
+    final key = category.toLowerCase().replaceAll(RegExp(r'[^a-z]'), '');
+    if (key.startsWith('egypt')) return 0;
+    // Expatriates / foreign residents form the third group.
+    if (key.startsWith('expat') || key.startsWith('foreign')) return 2;
+    // Arabs, "Other" and any future/unknown category fall into the
+    // "Arabs or other nationalities" bucket.
+    return 1;
+  }
+
+  Widget _buildSlotFields() {
+    final l10n = AppLocalizations.of(context)!;
+    final timeSlots = _availableTimeSlots;
+
+    if ((_catalog?.slots ?? const <VisitSlot>[]).isEmpty) {
+      return Text(
+        l10n.bookingNoSlots,
+        style: AppTextStyles.fieldPlaceholder,
+      );
+    }
+
+    return Row(
+      children: [
+        Expanded(
+          child: BookingSlotField(
+            label: l10n.bookingSelectDate,
+            icon: Icons.calendar_month_outlined,
+            value: _selectedDate,
+            enabled: !_hasActiveHold && _availableDates.isNotEmpty,
+            options: const [],
+            calendarDateKeys: _availableDates.toSet(),
+            onSelected: (option) => _selectDate(option.id),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: BookingSlotField(
+            label: l10n.bookingSelectTime,
+            icon: Icons.access_time_rounded,
+            value: _selectedSlot?.timeLabel,
+            enabled: !_hasActiveHold && timeSlots.isNotEmpty,
+            useTimePopup: true,
+            options: [
+              for (final slot in timeSlots)
+                SlotOption(id: slot.id, title: slot.timeLabel),
+            ],
+            onSelected: (option) {
+              final match = _slotsForSelectedDate
+                  .where((s) => s.id == option.id)
+                  .toList();
+              if (match.isNotEmpty) _selectSlot(match.first);
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Time options for the popup: catalog slots of the selected date with
+  /// free capacity, excluding past times when the visit date is today.
+  List<VisitSlot> get _availableTimeSlots {
+    final slots = _slotsForSelectedDate;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final visitDate = DateTime.tryParse(_selectedDate ?? '');
+    final isToday = visitDate != null &&
+        DateTime(visitDate.year, visitDate.month, visitDate.day) == today;
+
+    return slots.where((slot) {
+      if (slot.remaining <= 0) return false;
+      if (isToday) {
+        final startTime = _parseSlotTime(slot.startTime, day: visitDate);
+        if (startTime != null && startTime.isBefore(now)) return false;
+      }
+      return true;
+    }).toList();
+  }
+
+  /// Best-effort "HH[:MM] AM/PM" parser for raw slot start times; returns
+  /// null and keeps the option visible when the backend format is unknown.
+  DateTime? _parseSlotTime(String raw, {required DateTime? day}) {
+    final match =
+        RegExp(r'(\d{1,2}):(\d{2})(?:\s*(AM|PM))?', caseSensitive: false)
+            .firstMatch(raw.trim());
+    if (match == null) return null;
+    var hour = int.parse(match.group(1)!);
+    final minute = int.parse(match.group(2)!);
+    final meridiem = match.group(3)?.toUpperCase();
+    if (meridiem == 'PM' && hour < 12) {
+      hour += 12;
+    } else if (meridiem == 'AM' && hour == 12) {
+      hour = 0;
+    }
+    if (hour > 23) return null;
+    final base = day ?? DateTime.now();
+    return DateTime(base.year, base.month, base.day, hour, minute);
+  }
+
+  // ------------------------------------------------------------------
+  // Checkout phase (quote/hold/billing/payment) - logic unchanged
+  // ------------------------------------------------------------------
+
+  Widget _buildCheckoutContent() {
+    final l10n = AppLocalizations.of(context)!;
+    final isHoldExpired = _hold != null && _remainingHoldTime == Duration.zero;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildHoldSummaryCard(isHoldExpired: isHoldExpired),
+        const SizedBox(height: 16),
+        _buildBillingSection(),
+        const SizedBox(height: 16),
+        if (_paymentAttempt != null) _buildPaymentAttemptCard(),
+        if (_paymentStatus != null && !_paymentStatus!.isConfirmed)
+          _buildUnconfirmedStatusCard(),
+        if (_actionError != null) ...[
           const SizedBox(height: 12),
-          if (slots.isEmpty)
-            const Text(
-              'No upcoming slots available at this moment.',
-              style: TextStyle(color: Colors.white60),
-            )
-          else
-            DropdownButtonFormField<VisitSlot>(
-              initialValue: _selectedSlot,
-              dropdownColor: const Color(0xFF242C3D),
-              style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(
-                filled: true,
-                fillColor: Color(0xFF141923),
-                border: OutlineInputBorder(),
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-              ),
-              items: slots.map((slot) {
-                return DropdownMenuItem<VisitSlot>(
-                  value: slot,
-                  child: Text(
-                    '${slot.date} (${slot.timeLabel}) - ${slot.remaining} left',
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                );
-              }).toList(),
-              onChanged: _hold != null
-                  ? null
-                  : (val) {
-                      setState(() {
-                        _selectedSlot = val;
-                      });
-                    },
-            ),
+          _ErrorBanner(message: _actionError!),
         ],
-      ),
+        const SizedBox(height: 16),
+        if (!isHoldExpired && _paymentAttempt == null)
+          _FlowCtaButton(
+            label: _isProcessing
+                ? l10n.bookingConnectingPaymob
+                : l10n.bookingPayWithPaymob,
+            background: const Color(0xFF00A859),
+            isProcessing: _isProcessing,
+            onPressed: _initiatePaymobPayment,
+          ),
+        if (isHoldExpired && _paymentAttempt == null)
+          _FlowCtaButton(
+            label: _isProcessing
+                ? l10n.bookingProcessingHold
+                : l10n.bookingRecreateHold,
+            background: AppColors.primary,
+            isProcessing: _isProcessing,
+            onPressed: _createBookingHold,
+          ),
+      ],
     );
   }
 
-  Widget _buildTicketSelectionCard() {
-    final ticketTypes = _catalog?.ticketTypes ?? [];
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1B2230),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Row(
-            children: [
-              Icon(
-                Icons.confirmation_num_outlined,
-                color: Color(0xFFD4AF37),
-                size: 18,
-              ),
-              SizedBox(width: 8),
-              Text(
-                '2. Select Tickets',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          ...ticketTypes.map((ticket) {
-            final quantity = _ticketQuantities[ticket.id] ?? 0;
-            return Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: const Color(0xFF141923),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          ticket.nameEn.isNotEmpty
-                              ? ticket.nameEn
-                              : ticket.nameAr,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          '${ticket.priceEgp.toStringAsFixed(2)} EGP',
-                          style: const TextStyle(
-                            color: Color(0xFFD4AF37),
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(
-                      Icons.remove_circle_outline,
-                      color: Colors.white60,
-                    ),
-                    onPressed: (_hold != null || quantity <= 0)
-                        ? null
-                        : () {
-                            setState(() {
-                              _ticketQuantities[ticket.id] = quantity - 1;
-                            });
-                          },
-                  ),
-                  Text(
-                    '$quantity',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(
-                      Icons.add_circle_outline,
-                      color: Color(0xFFD4AF37),
-                    ),
-                    onPressed: _hold != null
-                        ? null
-                        : () {
-                            setState(() {
-                              _ticketQuantities[ticket.id] = quantity + 1;
-                            });
-                          },
-                  ),
-                ],
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBillingCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1B2230),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Row(
-            children: [
-              Icon(Icons.person_outline, color: Color(0xFFD4AF37), size: 18),
-              SizedBox(width: 8),
-              Text(
-                '3. Visitor Billing Information',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _firstNameController,
-                  enabled: _hold == null,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: const InputDecoration(
-                    labelText: 'First Name',
-                    labelStyle: TextStyle(color: Colors.white70),
-                    filled: true,
-                    fillColor: Color(0xFF141923),
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: TextField(
-                  controller: _lastNameController,
-                  enabled: _hold == null,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: const InputDecoration(
-                    labelText: 'Last Name',
-                    labelStyle: TextStyle(color: Colors.white70),
-                    filled: true,
-                    fillColor: Color(0xFF141923),
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            controller: _emailController,
-            enabled: _hold == null,
-            keyboardType: TextInputType.emailAddress,
-            style: const TextStyle(color: Colors.white),
-            decoration: const InputDecoration(
-              labelText: 'Email Address',
-              labelStyle: TextStyle(color: Colors.white70),
-              filled: true,
-              fillColor: Color(0xFF141923),
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            controller: _phoneController,
-            enabled: _hold == null,
-            keyboardType: TextInputType.phone,
-            style: const TextStyle(color: Colors.white),
-            decoration: const InputDecoration(
-              labelText: 'Phone Number (e.g. +2010...)',
-              labelStyle: TextStyle(color: Colors.white70),
-              filled: true,
-              fillColor: Color(0xFF141923),
-              border: OutlineInputBorder(),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHoldStatusCard() {
+  Widget _buildHoldSummaryCard({required bool isHoldExpired}) {
+    final l10n = AppLocalizations.of(context)!;
     final minutes = _remainingHoldTime.inMinutes;
     final seconds = _remainingHoldTime.inSeconds % 60;
     final timeStr =
         '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
-    final isExpired = _remainingHoldTime == Duration.zero;
 
     return Container(
-      margin: const EdgeInsets.only(top: 20),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isExpired
-            ? Colors.red.withValues(alpha: 0.15)
-            : const Color(0xFF1B2230),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isExpired ? Colors.redAccent : const Color(0xFFD4AF37),
+          color: isHoldExpired ? AppColors.error : AppColors.inputBorder,
         ),
       ),
       child: Column(
@@ -727,13 +816,9 @@ class _BookingCheckoutPageState extends State<BookingCheckoutPage>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Hold Status',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
+              Text(
+                l10n.bookingTransactionTitle,
+                style: AppTextStyles.fieldLabel.copyWith(fontSize: 16),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(
@@ -741,61 +826,69 @@ class _BookingCheckoutPageState extends State<BookingCheckoutPage>
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: isExpired ? Colors.red : const Color(0xFFD4AF37),
+                  color: isHoldExpired ? AppColors.error : AppColors.primary,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  isExpired ? 'EXPIRED' : 'Time Left: $timeStr',
-                  style: TextStyle(
-                    color: isExpired ? Colors.white : Colors.black,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
+                  isHoldExpired
+                      ? l10n.bookingHoldExpiredChip
+                      : l10n.bookingTimeLeft(timeStr),
+                  style: AppTextStyles.fieldLabel.copyWith(
+                    color: Colors.white,
+                    fontSize: 11,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Text(
-            'Booking Reference: ${_hold!.bookingId}',
-            style: const TextStyle(color: Colors.white70, fontSize: 13),
+            '${l10n.ticketReference}: ${_hold!.bookingId}',
+            style: AppTextStyles.fieldText,
           ),
           const SizedBox(height: 4),
           Text(
-            'Total Amount: ${_hold!.totalEgp.toStringAsFixed(2)} EGP',
-            style: const TextStyle(
-              color: Color(0xFFD4AF37),
-              fontWeight: FontWeight.bold,
+            '${l10n.ticketTotal}: ${_hold!.totalEgp.toStringAsFixed(2)} ${_hold!.currency}',
+            style: AppTextStyles.fieldLabel.copyWith(
+              color: AppColors.primary,
               fontSize: 15,
+              letterSpacing: 0,
             ),
           ),
           if (_quote != null) ...[
-            const SizedBox(height: 8),
-            const Divider(color: Colors.white24),
+            const Divider(),
             ..._quote!.items.map(
               (item) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      '${item.quantity}x ${item.nameEn.isNotEmpty ? item.nameEn : item.nameAr}',
-                      style: const TextStyle(color: Colors.white70, fontSize: 13),
+                    Expanded(
+                      child: Text(
+                        '${item.quantity}x ${item.nameEn.isNotEmpty ? item.nameEn : item.nameAr}',
+                        style: AppTextStyles.fieldText.copyWith(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
                     ),
                     Text(
                       '${(item.lineTotalPiasters / 100.0).toStringAsFixed(2)} EGP',
-                      style: const TextStyle(color: Colors.white70, fontSize: 13),
+                      style: AppTextStyles.fieldText.copyWith(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
           ],
-          if (isExpired) ...[
+          if (isHoldExpired) ...[
             const SizedBox(height: 8),
-            const Text(
-              'Your hold has timed out. Please create a new booking hold to proceed with payment.',
-              style: TextStyle(color: Colors.redAccent, fontSize: 12),
+            Text(
+              l10n.bookingHoldTimedOut,
+              style: AppTextStyles.errorText,
             ),
           ],
         ],
@@ -803,55 +896,100 @@ class _BookingCheckoutPageState extends State<BookingCheckoutPage>
     );
   }
 
-  Widget _buildPaymentAttemptCard() {
+  Widget _buildBillingSection() {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
-      margin: const EdgeInsets.only(top: 20),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1B2230),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.inputBorder),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Text(
+            l10n.bookingBillingTitle,
+            style: AppTextStyles.fieldLabel.copyWith(fontSize: 16),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.payment, color: Color(0xFFD4AF37), size: 20),
-              SizedBox(width: 8),
-              Text(
-                'Paymob Hosted Checkout',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
+              Expanded(
+                child: AppTextField(
+                  label: l10n.bookingFirstName,
+                  controller: _firstNameController,
+                  enabled: true,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: AppTextField(
+                  label: l10n.bookingLastName,
+                  controller: _lastNameController,
+                  enabled: true,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          Text(
-            'Payment Attempt ID: ${_paymentAttempt!.paymentAttemptId}',
-            style: const TextStyle(color: Colors.white60, fontSize: 12),
+          const SizedBox(height: 12),
+          AppTextField(
+            label: l10n.emailLabel,
+            controller: _emailController,
+            keyboardType: TextInputType.emailAddress,
+            enabled: true,
           ),
           const SizedBox(height: 12),
-          ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2C3E50),
-              foregroundColor: Colors.white,
+          AppTextField(
+            label: l10n.phoneLabel,
+            controller: _phoneController,
+            keyboardType: TextInputType.phone,
+            enabled: true,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPaymentAttemptCard() {
+    final l10n = AppLocalizations.of(context)!;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.inputBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.bookingAttemptId(_paymentAttempt!.paymentAttemptId),
+            style: AppTextStyles.fieldText.copyWith(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.primary,
+              side: const BorderSide(color: AppColors.primary),
             ),
             onPressed: () => _openCheckoutUrl(_paymentAttempt!.checkoutUrl),
-            icon: const Icon(Icons.open_in_browser),
-            label: const Text('Re-open Paymob Checkout Page'),
+            icon: const Icon(Icons.open_in_browser, size: 18),
+            label: Text(l10n.bookingReopenCheckout),
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFFD4AF37),
-              side: const BorderSide(color: Color(0xFFD4AF37)),
+              foregroundColor: AppColors.textMain,
+              side: const BorderSide(color: AppColors.inputBorder),
             ),
             onPressed: _isProcessing ? null : () => _checkPaymentStatus(),
-            icon: const Icon(Icons.refresh),
-            label: const Text('Verify Payment Status'),
+            icon: const Icon(Icons.refresh, size: 18),
+            label: Text(l10n.bookingVerifyStatus),
           ),
         ],
       ),
@@ -860,89 +998,90 @@ class _BookingCheckoutPageState extends State<BookingCheckoutPage>
 
   Widget _buildUnconfirmedStatusCard() {
     final status = _paymentStatus!;
+    final l10n = AppLocalizations.of(context)!;
 
-    Color cardColor = Colors.orange.withValues(alpha: 0.15);
-    Color borderColor = Colors.orangeAccent;
-    String title = 'Payment Pending Verification';
-    String message =
-        'Waiting for Paymob callback verification. If you completed payment, please tap "Verify Payment Status".';
+    String title = l10n.bookingPaymentPendingTitle;
+    String message = l10n.bookingPaymentPendingBody;
+    var accent = AppColors.primary;
 
     if (status.isFailed) {
-      cardColor = Colors.red.withValues(alpha: 0.15);
-      borderColor = Colors.redAccent;
-      title = 'Payment Failed';
-      message = status.error ??
-          'The transaction was rejected or failed. Please try again.';
+      title = l10n.bookingPaymentFailedTitle;
+      message = status.error ?? l10n.bookingPaymentFailedBody;
+      accent = AppColors.error;
     } else if (status.isExpired) {
-      cardColor = Colors.red.withValues(alpha: 0.15);
-      borderColor = Colors.redAccent;
-      title = 'Reservation Expired';
-      message =
-          'The hold timed out before payment verification was completed. No ticket was issued.';
+      title = l10n.bookingReservationExpiredTitle;
+      message = l10n.bookingReservationExpiredBody;
+      accent = AppColors.error;
     }
 
     return Container(
-      margin: const EdgeInsets.only(top: 20),
+      margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: cardColor,
+        color: accent.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor),
+        border: Border.all(color: accent),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             title,
-            style: TextStyle(
-              color: borderColor,
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-            ),
+            style: AppTextStyles.fieldLabel.copyWith(color: accent, fontSize: 15),
           ),
           const SizedBox(height: 8),
-          Text(message, style: const TextStyle(color: Colors.white70)),
+          Text(
+            message,
+            style: AppTextStyles.fieldText.copyWith(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
+          ),
         ],
       ),
     );
   }
 
+  // ------------------------------------------------------------------
+  // Confirmed ticket
+  // ------------------------------------------------------------------
+
   Widget _buildConfirmedTicketCard() {
+    final l10n = AppLocalizations.of(context)!;
     final status = _paymentStatus!;
 
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: const Color(0xFF1B2230),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFD4AF37), width: 2),
+        border: Border.all(color: AppColors.primary, width: 2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const Icon(Icons.check_circle, color: Colors.greenAccent, size: 54),
+          const Icon(Icons.check_circle, color: Color(0xFF12B76A), size: 54),
           const SizedBox(height: 12),
-          const Text(
-            'Booking Confirmed!',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
+          Text(
+            l10n.bookingConfirmedTitle,
+            style: AppTextStyles.authTitle.copyWith(color: AppColors.textMain),
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Grand Egyptian Museum - Official Entrance Ticket',
-            style: TextStyle(color: Colors.white70, fontSize: 13),
+          Text(
+            l10n.bookingConfirmedSubtitle,
+            style: AppTextStyles.fieldPlaceholder.copyWith(
+              color: AppColors.titleBrown,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 20),
-          // Verified QR Code
+          // Server-verified QR code
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.inputBorder),
             ),
             child: QrImageView(
               data: status.ticketToken ?? '',
@@ -952,80 +1091,137 @@ class _BookingCheckoutPageState extends State<BookingCheckoutPage>
           ),
           const SizedBox(height: 16),
           Text(
-            'Booking Reference: ${status.bookingId}',
-            style: const TextStyle(
-              color: Color(0xFFD4AF37),
-              fontWeight: FontWeight.w600,
-              fontSize: 14,
+            '${l10n.ticketTotal}: ${status.amountEgp.toStringAsFixed(2)} ${status.currency}',
+            style: AppTextStyles.fieldText.copyWith(
+              color: AppColors.textSecondary,
+              fontSize: 13,
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Amount Paid: ${status.amountEgp.toStringAsFixed(2)} ${status.currency}',
-            style: const TextStyle(color: Colors.white70, fontSize: 13),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Present this server-verified QR code at the GEM turnstiles for entry.',
+          Text(
+            l10n.bookingQrHint,
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white60, fontSize: 12),
+            style: AppTextStyles.fieldPlaceholder.copyWith(fontSize: 12),
           ),
           const SizedBox(height: 20),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFD4AF37),
-              foregroundColor: Colors.black,
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              onPressed: _resetForNewBooking,
+              child: Text(
+                l10n.bookingBookAnother,
+                style: AppTextStyles.buttonText.copyWith(fontSize: 16),
+              ),
             ),
-            onPressed: () {
-              setState(() {
-                _hold = null;
-                _paymentAttempt = null;
-                _paymentStatus = null;
-                _quote = null;
-              });
-            },
-            child: const Text('Book Another Ticket'),
           ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildActionButtons() {
-    final isHoldExpired = _remainingHoldTime == Duration.zero && _hold != null;
+// =====================================================================
+// Small private page widgets
+// =====================================================================
 
-    if (_hold == null || isHoldExpired) {
-      return ElevatedButton(
+/// Section heading ("Select tickets", ...).
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: AppTextStyles.fieldLabel.copyWith(
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+      ),
+    );
+  }
+}
+
+/// Inline error banner.
+class _ErrorBanner extends StatelessWidget {
+  const _ErrorBanner({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.error.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.error),
+      ),
+      child: Text(
+        message,
+        style: AppTextStyles.errorText,
+        textAlign: TextAlign.center,
+      ),
+    );
+  }
+}
+
+/// Full-width flow CTA reused by the checkout phase (Paymob payment,
+/// hold re-creation) so styling stays in one place.
+class _FlowCtaButton extends StatelessWidget {
+  const _FlowCtaButton({
+    required this.label,
+    required this.background,
+    required this.isProcessing,
+    required this.onPressed,
+  });
+
+  final String label;
+  final Color background;
+  final bool isProcessing;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 52,
+      child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFFD4AF37),
-          foregroundColor: Colors.black,
-          padding: const EdgeInsets.symmetric(vertical: 16),
-        ),
-        onPressed: _isProcessing ? null : _createBookingHold,
-        child: Text(
-          _isProcessing
-              ? 'Processing Hold...'
-              : (isHoldExpired ? 'Re-create Hold' : 'Review & Lock Hold'),
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-        ),
-      );
-    }
-
-    if (_paymentAttempt == null) {
-      return ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF00A859), // Paymob green
+          backgroundColor: background,
           foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 16),
+          disabledBackgroundColor: background.withValues(alpha: 0.4),
+          disabledForegroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
-        onPressed: _isProcessing ? null : _initiatePaymobPayment,
-        child: Text(
-          _isProcessing ? 'Connecting to Paymob...' : 'Pay with Paymob (Test)',
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-        ),
-      );
-    }
-
-    return const SizedBox.shrink();
+        onPressed: isProcessing ? null : onPressed,
+        child: isProcessing
+            ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: Colors.white,
+                ),
+              )
+            : Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.buttonText,
+              ),
+      ),
+    );
   }
 }

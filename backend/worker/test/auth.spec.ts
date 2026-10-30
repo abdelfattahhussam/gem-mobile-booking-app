@@ -461,6 +461,95 @@ describe("POST /api/users/profile", () => {
     expect(errorCalls).toContain("PERMISSION_DENIED");
     expect(errorCalls).not.toContain(token);
   });
+
+  it("patches nationality, date of birth and phone on profile update", async () => {
+    let patchBody: Record<string, unknown> | null = null;
+    let patchUrl = "";
+
+    setFirestoreFetchForTesting(async (input, init) => {
+      const urlStr = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      const method = init?.method ?? "GET";
+
+      if (method === "GET") {
+        return new Response(
+          JSON.stringify({
+            fields: {
+              uid: { stringValue: "patch-user-1" },
+              name: { stringValue: "Old Name" },
+              phone: { stringValue: "+201001111110" },
+              preferredLanguage: { stringValue: "en" },
+            },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+
+      if (method === "PATCH") {
+        patchBody = (JSON.parse(init?.body as string) as Record<string, unknown>);
+        patchUrl = urlStr;
+        return new Response(JSON.stringify({}), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      return new Response("Not found", { status: 404 });
+    });
+
+    const token = await createTestToken("patch-user-1", "patch1@example.com");
+    const response = await postJson(
+      "/api/users/profile",
+      {
+        name: "New Name",
+        phone: "+966501234567",
+        nationality: "Saudi Arabia",
+        dateOfBirth: "2003-06-26",
+        preferredLanguage: "en",
+      },
+      token,
+    );
+
+    expect(response.status).toBe(200);
+    expect(patchBody).not.toBeNull();
+    const fields = (patchBody as Record<string, unknown>).fields as Record<string, unknown>;
+    expect(fields.name).toEqual({ stringValue: "New Name" });
+    expect(fields.phone).toEqual({ stringValue: "+966501234567" });
+    expect(fields.nationality).toEqual({ stringValue: "Saudi Arabia" });
+    expect(fields.dateOfBirth).toEqual({ stringValue: "2003-06-26" });
+    // The mask carries exactly the patched fields plus updatedAt.
+    expect(patchUrl).toContain("updateMask.fieldPaths=name");
+    expect(patchUrl).toContain("updateMask.fieldPaths=phone");
+    expect(patchUrl).toContain("updateMask.fieldPaths=nationality");
+    expect(patchUrl).toContain("updateMask.fieldPaths=dateOfBirth");
+
+    // The released old phone no longer belongs to the user.
+    const oldRow = await env.DB.prepare("SELECT uid FROM phone_index WHERE phone = ?")
+      .bind("+201001111110")
+      .first();
+    expect(oldRow).toBeNull();
+    const newRow = await env.DB.prepare("SELECT uid FROM phone_index WHERE phone = ?")
+      .bind("+966501234567")
+      .first();
+    expect((newRow as { uid: string } | null)?.uid).toBe("patch-user-1");
+  });
+
+  it("rejects an invalid nationality or date of birth", async () => {
+    const token = await createTestToken("field-user-1", "field1@example.com");
+
+    const badNationality = await postJson(
+      "/api/users/profile",
+      { name: "N", nationality: "" },
+      token,
+    );
+    expect(badNationality.status).toBe(400);
+
+    const badDob = await postJson(
+      "/api/users/profile",
+      { name: "N", dateOfBirth: "26/06/2003" },
+      token,
+    );
+    expect(badDob.status).toBe(400);
+  });
 });
 
 describe("GET /api/users/me", () => {

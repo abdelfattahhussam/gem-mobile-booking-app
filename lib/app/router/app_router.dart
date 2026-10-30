@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -20,10 +21,19 @@ import '../../features/home/presentation/gallery_viewer_page.dart';
 import '../../features/home/presentation/home_page.dart';
 import '../../features/home/presentation/home_placeholder_page.dart';
 import '../../features/home/presentation/home_shell_page.dart';
-import '../../features/home/presentation/profile_placeholder_page.dart';
 import '../../features/home/presentation/scan_qr_placeholder_page.dart';
 import '../../features/home/presentation/ticket_details_page.dart';
+import '../../features/home/presentation/tickets_page.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
+import '../../features/profile/presentation/faqs_page.dart';
+import '../../features/profile/presentation/personal_info_page.dart';
+import '../../features/profile/presentation/profile_page.dart';
+import '../../features/profile/presentation/settings/password/change_password_page.dart';
+import '../../features/profile/presentation/settings/settings_page.dart';
+import '../../features/profile/presentation/settings/static/about_page.dart';
+import '../../features/profile/presentation/settings/static/contact_support_page.dart';
+import '../../features/profile/presentation/settings/static/privacy_policy_page.dart';
+import '../../features/profile/presentation/settings/static/terms_page.dart';
 import '../../features/splash/presentation/splash_screen.dart';
 import '../di/service_locator.dart';
 
@@ -46,6 +56,92 @@ abstract final class RoutePaths {
   static const String articleDetails = '/articles/:id';
   static const String ticketDetails = '/tickets/:id';
   static const String diagnostics = '/diagnostics';
+
+  static const String profilePersonalInfo = '/profile/personal-info';
+  static const String profileSettings = '/profile/settings';
+  static const String profileSettingsPassword = '/profile/settings/password';
+  static const String profileSettingsPrivacy = '/profile/settings/privacy';
+  static const String profileSettingsTerms = '/profile/settings/terms';
+  static const String profileSettingsAbout = '/profile/settings/about';
+  static const String profileSettingsContact = '/profile/settings/contact';
+  static const String profileFaqs = '/profile/faqs';
+}
+
+/// Builds the profile sub-tree routes (sub-routes of the bottom-nav
+/// profile tab so the back stack reads naturally from /profile).
+List<GoRoute> buildProfileSubroutes() => [
+      GoRoute(
+        path: RoutePaths.profilePersonalInfo,
+        name: 'profile-personal-info',
+        pageBuilder: (context, state) => _FadePage(
+          key: state.pageKey,
+          child: const PersonalInfoPage(),
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.profileSettings,
+        name: 'profile-settings',
+        pageBuilder: (context, state) => _FadePage(
+          key: state.pageKey,
+          child: const SettingsPage(),
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.profileSettingsPassword,
+        name: 'profile-settings-password',
+        pageBuilder: (context, state) => _FadePage(
+          key: state.pageKey,
+          child: const ChangePasswordPage(),
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.profileSettingsPrivacy,
+        name: 'profile-settings-privacy',
+        pageBuilder: (context, state) => _FadePage(
+          key: state.pageKey,
+          child: const PrivacyPolicyPage(),
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.profileSettingsTerms,
+        name: 'profile-settings-terms',
+        pageBuilder: (context, state) => _FadePage(
+          key: state.pageKey,
+          child: const TermsPage(),
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.profileSettingsAbout,
+        name: 'profile-settings-about',
+        pageBuilder: (context, state) => _FadePage(
+          key: state.pageKey,
+          child: const AboutPage(),
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.profileSettingsContact,
+        name: 'profile-settings-contact',
+        pageBuilder: (context, state) => _FadePage(
+          key: state.pageKey,
+          child: const ContactSupportPage(),
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.profileFaqs,
+        name: 'profile-faqs',
+        pageBuilder: (context, state) => _FadePage(
+          key: state.pageKey,
+          child: const FaqsPage(),
+        ),
+      ),
+    ];
+
+/// Plain platform page wrapper used by the profile sub-routes.
+class _FadePage<T> extends MaterialPage<T> {
+  const _FadePage({
+    required super.key,
+    required super.child,
+  }) : super(name: null, arguments: null);
 }
 
 /// Builds the existing regular ticket booking checkout flow.
@@ -156,8 +252,11 @@ GoRouter createAppRouter({String? googleInitError}) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                // The Bookings tab shows the user's confirmed Tickets screen
+                // (Figma Tickets design); creating a new booking stays on
+                // the Home screen buttons (/booking/checkout).
                 path: RoutePaths.booking,
-                builder: (context, state) => buildBookingCheckoutPage(),
+                builder: (context, state) => const TicketsPage(),
               ),
             ],
           ),
@@ -165,7 +264,10 @@ GoRouter createAppRouter({String? googleInitError}) {
             routes: [
               GoRoute(
                 path: RoutePaths.profile,
-                builder: (context, state) => const ProfilePlaceholderPage(),
+                builder: (context, state) => const ProfilePage(),
+                // Sub-pages of the profile tab (Personal info, Settings,
+                // FAQs and settings children).
+                routes: buildProfileSubroutes(),
               ),
             ],
           ),

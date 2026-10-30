@@ -15,6 +15,8 @@ class SignUpState extends Equatable {
     this.nameErrorKey,
     this.emailErrorKey,
     this.phoneErrorKey,
+    this.nationalityErrorKey,
+    this.dateOfBirthErrorKey,
     this.passwordErrorKey,
     this.confirmPasswordErrorKey,
   });
@@ -27,6 +29,8 @@ class SignUpState extends Equatable {
   final String? nameErrorKey;
   final String? emailErrorKey;
   final String? phoneErrorKey;
+  final String? nationalityErrorKey;
+  final String? dateOfBirthErrorKey;
   final String? passwordErrorKey;
   final String? confirmPasswordErrorKey;
 
@@ -39,12 +43,16 @@ class SignUpState extends Equatable {
     String? nameErrorKey,
     String? emailErrorKey,
     String? phoneErrorKey,
+    String? nationalityErrorKey,
+    String? dateOfBirthErrorKey,
     String? passwordErrorKey,
     String? confirmPasswordErrorKey,
     bool clearError = false,
     bool clearNameError = false,
     bool clearEmailError = false,
     bool clearPhoneError = false,
+    bool clearNationalityError = false,
+    bool clearDateOfBirthError = false,
     bool clearPasswordError = false,
     bool clearConfirmPasswordError = false,
   }) {
@@ -57,6 +65,12 @@ class SignUpState extends Equatable {
           clearEmailError ? null : (emailErrorKey ?? this.emailErrorKey),
       phoneErrorKey:
           clearPhoneError ? null : (phoneErrorKey ?? this.phoneErrorKey),
+      nationalityErrorKey: clearNationalityError
+          ? null
+          : (nationalityErrorKey ?? this.nationalityErrorKey),
+      dateOfBirthErrorKey: clearDateOfBirthError
+          ? null
+          : (dateOfBirthErrorKey ?? this.dateOfBirthErrorKey),
       passwordErrorKey: clearPasswordError
           ? null
           : (passwordErrorKey ?? this.passwordErrorKey),
@@ -74,6 +88,8 @@ class SignUpState extends Equatable {
         nameErrorKey,
         emailErrorKey,
         phoneErrorKey,
+        nationalityErrorKey,
+        dateOfBirthErrorKey,
         passwordErrorKey,
         confirmPasswordErrorKey,
       ];
@@ -90,6 +106,8 @@ class SignUpCubit extends Cubit<SignUpState> {
     required String national,
     required String isoCode,
     required String dialCode,
+    String? nationality,
+    String? dateOfBirth,
     required String password,
     required String confirmPassword,
     required String preferredLanguage,
@@ -103,12 +121,22 @@ class SignUpCubit extends Cubit<SignUpState> {
       isoCode: isoCode,
       dialCode: dialCode,
     );
+    // Nationality and date of birth are required at registration; they are
+    // pickers so the error keys distinguish "not chosen yet".
+    final nationalityError = nationality == null || nationality.isEmpty
+        ? Validators.errorNationalityRequired
+        : null;
+    final dateOfBirthError = dateOfBirth == null || dateOfBirth.isEmpty
+        ? Validators.errorDateOfBirthRequired
+        : null;
     final passwordError = Validators.password(password);
     final confirmError = Validators.confirmPassword(confirmPassword, password);
 
     if (nameError != null ||
         emailError != null ||
         phoneError != null ||
+        nationalityError != null ||
+        dateOfBirthError != null ||
         passwordError != null ||
         confirmError != null) {
       emit(
@@ -116,6 +144,8 @@ class SignUpCubit extends Cubit<SignUpState> {
           nameErrorKey: nameError,
           emailErrorKey: emailError,
           phoneErrorKey: phoneError,
+          nationalityErrorKey: nationalityError,
+          dateOfBirthErrorKey: dateOfBirthError,
           passwordErrorKey: passwordError,
           confirmPasswordErrorKey: confirmError,
           clearError: true,
@@ -132,9 +162,18 @@ class SignUpCubit extends Cubit<SignUpState> {
         phoneE164: PhoneUtils.toE164(dialCode: dialCode, national: national),
         password: password,
         preferredLanguage: preferredLanguage,
+        nationality: nationality!,
+        dateOfBirth: dateOfBirth!,
       );
       if (isClosed) return;
-      emit(state.copyWith(isLoading: false, isSuccess: true));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          isSuccess: true,
+          clearNationalityError: true,
+          clearDateOfBirthError: true,
+        ),
+      );
     } on AuthFailure catch (failure) {
       if (isClosed) return;
       emit(

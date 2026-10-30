@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:gem_mobile_booking_app/app/router/app_router.dart';
 import 'package:gem_mobile_booking_app/core/utils/visit_date_formatter.dart';
 import 'package:gem_mobile_booking_app/features/booking/models/booking_models.dart';
+import 'package:gem_mobile_booking_app/features/booking/presentation/widgets/admission_header.dart';
 import 'package:gem_mobile_booking_app/features/booking/services/booking_api_service.dart';
 import 'package:gem_mobile_booking_app/features/home/data/gem_content.dart';
 import 'package:gem_mobile_booking_app/features/home/data/user_ticket.dart';
@@ -28,6 +29,20 @@ class _FakeBookingApiService extends BookingApiService {
   @override
   Future<CatalogData> fetchCatalog() async {
     return const CatalogData(ticketTypes: <TicketType>[], slots: <VisitSlot>[]);
+  }
+}
+
+/// Cancel-only stub recording cancellation attempts.
+class _FakeCancelApiService extends BookingApiService {
+  _FakeCancelApiService({this.fail = false}) : super(dio: Dio());
+
+  final bool fail;
+  int calls = 0;
+
+  @override
+  Future<void> cancelBooking({required String bookingId}) async {
+    calls++;
+    if (fail) throw Exception('visit_already_started');
   }
 }
 
@@ -406,6 +421,96 @@ void main() {
       expect(opened?.id, 'booking-1');
     });
 
+    testWidgets('keeps cancelled, visit-ended and used bookings off Home', (
+      WidgetTester tester,
+    ) async {
+      final activeDate = DateTime(2031, 5, 1);
+      final cancelledDate = DateTime(2031, 6, 1);
+      final endedDate = DateTime(2031, 4, 1);
+      final usedDate = DateTime(2031, 3, 1);
+
+      await tester.pumpWidget(
+        _localizedApp(
+          HomePage(
+            ticketsLoader: () async => [
+              UserTicket.fromWorkerJson(const {
+                'bookingId': 'booking-active',
+                'status': 'confirmed',
+                'used': false,
+                'qrEligible': true,
+                'qrReason': null,
+                'visitDate': '2031-05-01',
+                'startTime': '10:00',
+                'items': [],
+              }),
+              // Confirmed but already checked in — must not appear on
+              // Home (it stays listed on the Tickets tab, QR disabled).
+              UserTicket.fromWorkerJson(const {
+                'bookingId': 'booking-used',
+                'status': 'confirmed',
+                'used': true,
+                'qrEligible': false,
+                'qrReason': 'ticket_used',
+                'visitDate': '2031-03-01',
+                'startTime': '10:00',
+                'items': [],
+              }),
+              UserTicket.fromWorkerJson(const {
+                'bookingId': 'booking-cancelled',
+                'status': 'cancelled',
+                'used': false,
+                'qrEligible': false,
+                'qrReason': 'booking_cancelled',
+                'visitDate': '2031-06-01',
+                'startTime': '10:00',
+                'items': [],
+              }),
+              // Still 'confirmed', but the Worker marks the visit ended
+              // (past day) — it must not appear in Recent tickets.
+              UserTicket.fromWorkerJson(const {
+                'bookingId': 'booking-ended',
+                'status': 'confirmed',
+                'used': false,
+                'qrEligible': false,
+                'qrReason': 'visit_ended',
+                'visitDate': '2031-04-01',
+                'startTime': '10:00',
+                'items': [],
+              }),
+            ],
+            onBookTour: () {},
+            onGuidedTourTicket: () {},
+            onAdmissionTicket: () {},
+            onSeeAllGallery: () {},
+            onSeeAllArticles: () {},
+            onOpenGalleryImage: (_) {},
+            onOpenArticle: (_) {},
+            onOpenTicket: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // The active ticket is shown (in the recent list and the visit-date
+      // section); cancelled and visit-ended ones never are.
+      expect(
+        find.text(formatVisitDateForLocale('en', activeDate)),
+        findsWidgets,
+      );
+      expect(
+        find.text(formatVisitDateForLocale('en', cancelledDate)),
+        findsNothing,
+      );
+      expect(
+        find.text(formatVisitDateForLocale('en', endedDate)),
+        findsNothing,
+      );
+      expect(
+        find.text(formatVisitDateForLocale('en', usedDate)),
+        findsNothing,
+      );
+    });
+
     testWidgets('Guided tour ticket shows a localized Coming soon message', (
       WidgetTester tester,
     ) async {
@@ -549,10 +654,92 @@ void main() {
       expect(find.text('Ticket type'), findsOneWidget);
       expect(find.text('Egyptian - Adult'), findsOneWidget);
       expect(find.text('Confirmed'), findsOneWidget);
-      expect(find.text('Booking reference'), findsOneWidget);
-      expect(find.text('booking-1'), findsOneWidget);
+      // The booking reference (UUID) is internal-only and never rendered.
+      expect(find.text('Booking reference'), findsNothing);
+      expect(find.text('booking-1'), findsNothing);
       expect(find.text('200.00 EGP'), findsOneWidget);
       expect(find.byType(Image), findsOneWidget);
+      // Confirmed tickets offer a cancellation flow.
+      expect(find.text('Cancel Booking'), findsOneWidget);
+    });
+
+    testWidgets('hides the cancel action for non-confirmed tickets', (
+      WidgetTester tester,
+    ) async {
+      final ticket = UserTicket(
+        id: 'booking-pending',
+        status: 'pending',
+        totalPiasters: 20000,
+        currency: 'EGP',
+      );
+
+      await tester.pumpWidget(
+        _localizedApp(TicketDetailsPage(ticket: ticket)),
+      );
+
+      expect(find.text('Cancel Booking'), findsNothing);
+    });
+
+    testWidgets('cancels a confirmed booking after explicit confirmation', (
+      WidgetTester tester,
+    ) async {
+      final service = _FakeCancelApiService();
+      final ticket = UserTicket(
+        id: 'booking-9',
+        status: 'confirmed',
+        totalPiasters: 20000,
+        currency: 'EGP',
+      );
+
+      await tester.pumpWidget(
+        _localizedApp(
+          TicketDetailsPage(ticket: ticket, bookingApiService: service),
+        ),
+      );
+
+      await _tapVisible(tester, find.text('Cancel Booking'));
+      await tester.pumpAndSettle();
+
+      // Confirmation dialog is shown before any API call happens.
+      expect(service.calls, 0);
+      expect(find.text('Cancel this booking?'), findsOneWidget);
+
+      await tester.tap(find.text('Yes, cancel booking'));
+      await tester.pumpAndSettle();
+
+      // The service was called exactly once with the flow completed and
+      // the page popped back to the caller.
+      expect(service.calls, 1);
+      expect(find.text('Cancel this booking?'), findsNothing);
+    });
+
+    testWidgets('surfaces the backend reason when cancel is rejected', (
+      WidgetTester tester,
+    ) async {
+      final service = _FakeCancelApiService(fail: true);
+      final ticket = UserTicket(
+        id: 'booking-9',
+        status: 'confirmed',
+        totalPiasters: 20000,
+        currency: 'EGP',
+      );
+
+      await tester.pumpWidget(
+        _localizedApp(
+          TicketDetailsPage(ticket: ticket, bookingApiService: service),
+        ),
+      );
+
+      await _tapVisible(tester, find.text('Cancel Booking'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Yes, cancel booking'));
+      await tester.pumpAndSettle();
+
+      expect(service.calls, 1);
+      expect(find.textContaining('Could not cancel the booking'),
+          findsOneWidget);
+      // The backend rejection reason is surfaced to the user.
+      expect(find.textContaining('visit_already_started'), findsOneWidget);
     });
 
     testWidgets('shows the localized not-found message without a ticket', (
@@ -605,7 +792,8 @@ void main() {
       await tester.tap(find.text('Booking'));
       await tester.pumpAndSettle();
       expect(router.state.uri.path, '/booking');
-      expect(find.text('GEM Ticket Booking'), findsOneWidget);
+      // The Bookings tab opens the Tickets screen, not the checkout flow.
+      expect(find.text('Tickets'), findsOneWidget);
 
       await tester.tap(find.text('Home'));
       await tester.pumpAndSettle();
@@ -631,11 +819,11 @@ void main() {
       await _tapVisible(tester, find.text('Book a tour'));
       await tester.pumpAndSettle();
 
-      expect(find.text('GEM Ticket Booking'), findsOneWidget);
+      expect(find.text('Admission ticket'), findsWidgets);
       expect(find.text('Recent tickets'), findsNothing);
       expect(router.state.uri.path, '/booking/checkout');
 
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(find.descendant(of: find.byType(AdmissionHeader), matching: find.byIcon(Icons.arrow_back)));
       await tester.pumpAndSettle();
 
       expect(find.text('Recent tickets'), findsOneWidget);
@@ -650,7 +838,7 @@ void main() {
       await _tapVisible(tester, find.text('Admission ticket'));
       await tester.pumpAndSettle();
 
-      expect(find.text('GEM Ticket Booking'), findsOneWidget);
+      expect(find.text('Admission ticket'), findsWidgets);
       expect(router.state.uri.path, '/booking/checkout');
     });
 

@@ -285,6 +285,171 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bookingCheckoutCta => 'احجز التذاكر وأكمل الدفع';
 
   @override
+  String get bookingSelectTickets => 'اختر التذاكر';
+
+  @override
+  String get bookingSelectDateTime => 'اختر التاريخ والوقت';
+
+  @override
+  String get bookingSelectDate => 'اختر التاريخ';
+
+  @override
+  String get bookingSelectTime => 'اختر الوقت';
+
+  @override
+  String get bookingImportantInformation => 'معلومات مهمة';
+
+  @override
+  String get bookingPrice => 'السعر';
+
+  @override
+  String get bookingContinue => 'متابعة';
+
+  @override
+  String get bookingRetry => 'إعادة المحاولة';
+
+  @override
+  String get bookingLoadFailed => 'تعذر تحميل خيارات الحجز.';
+
+  @override
+  String get bookingNoSlots => 'لا توجد مواعيد متاحة في الوقت الحالي.';
+
+  @override
+  String bookingRemaining(int count) {
+    return 'متبقٍ $count';
+  }
+
+  @override
+  String get bookingEligibilityTitle => 'شروط الأهلية';
+
+  @override
+  String get bookingCategoryEgyptians => 'مصريون';
+
+  @override
+  String get bookingCategoryArabs => 'عرب أو جنسيات أخرى';
+
+  @override
+  String get bookingCategoryExpatriates => 'وافدون';
+
+  @override
+  String get bookingInfoIdRequired => 'مطلوب إثبات هوية';
+
+  @override
+  String get bookingInfoIdRequiredBody => ' للدخول المجاني أو الخصومات.';
+
+  @override
+  String get bookingInfoFreeAdmission => 'دخول مجاني';
+
+  @override
+  String get bookingInfoAllWeek => 'طوال الأسبوع:';
+
+  @override
+  String get bookingInfoAllWeekBody =>
+      'الأطفال دون 6 سنوات، ذوو الاحتياجات الخاصة، أعضاء ICOM، مرشدو الرحلات المرات بجماعات.';
+
+  @override
+  String get bookingInfoExcept =>
+      'فيما عدا الجمعة/عطلات نهاية الأسبوع/الأعياد الرسمية:';
+
+  @override
+  String get bookingInfoExceptBody =>
+      'طلاب وأعضاء هيئة التدريس المصريين (العاملون بقطاع الآثار) وطلاب العرب والوافدين.';
+
+  @override
+  String get bookingErrorSelectSlot => 'يرجى اختيار موعد الزيارة.';
+
+  @override
+  String get bookingErrorSelectTicket => 'يرجى اختيار تذكرة واحدة على الأقل.';
+
+  @override
+  String get bookingErrorBilling => 'يرجى إكمال بيانات الفاتورة.';
+
+  @override
+  String get bookingTransactionTitle => 'ملخص الحجز';
+
+  @override
+  String get bookingHoldExpiredChip => 'منتهي';
+
+  @override
+  String bookingTimeLeft(String time) {
+    return 'الوقت المتاح: $time';
+  }
+
+  @override
+  String get bookingHoldTimedOut =>
+      'انتهت مدة الحجز المؤقت. يرجى إنشاء حجز مؤقت جديد لإتمام الدفع.';
+
+  @override
+  String get bookingProcessingHold => 'جارٍ إنشاء الحجز المؤقت...';
+
+  @override
+  String get bookingRecreateHold => 'إعادة إنشاء الحجز المؤقت';
+
+  @override
+  String get bookingReviewAndLock => 'تأكيد الحجز المؤقت';
+
+  @override
+  String get bookingBillingTitle => 'بيانات الزائر';
+
+  @override
+  String get bookingFirstName => 'الاسم الأول';
+
+  @override
+  String get bookingLastName => 'اسم العائلة';
+
+  @override
+  String get bookingPayWithPaymob => 'الدفع عبر Paymob (تجريبي)';
+
+  @override
+  String get bookingConnectingPaymob => 'جارٍ الاتصال بـ Paymob...';
+
+  @override
+  String bookingAttemptId(String id) {
+    return 'معرّف محاولة الدفع: $id';
+  }
+
+  @override
+  String get bookingReopenCheckout => 'إعادة فتح صفحة الدفع';
+
+  @override
+  String get bookingVerifyStatus => 'التحقق من حالة الدفع';
+
+  @override
+  String get bookingPaymentPendingTitle => 'الدفع بانتظار التحقق';
+
+  @override
+  String get bookingPaymentPendingBody =>
+      'بانتظار تأكيد Paymob. إذا أكملت الدفع، اضغط \"التحقق من حالة الدفع\".';
+
+  @override
+  String get bookingPaymentFailedTitle => 'فشل الدفع';
+
+  @override
+  String get bookingPaymentFailedBody =>
+      'تم رفض المعاملة أو فشلت. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get bookingReservationExpiredTitle => 'انتهت مدة الحجز';
+
+  @override
+  String get bookingReservationExpiredBody =>
+      'انتهت مدة الحجز المؤقت قبل إتمام التحقق من الدفع. لم يتم إصدار تذكرة.';
+
+  @override
+  String get bookingConfirmedTitle => 'تم تأكيد الحجز!';
+
+  @override
+  String get bookingConfirmedSubtitle =>
+      'المتحف المصري الكبير - تذكرة دخول رسمية';
+
+  @override
+  String get bookingQrHint =>
+      'اعرض رمز QR هذا عند بوابات الدخول للمتحف المصري الكبير.';
+
+  @override
+  String get bookingBookAnother => 'احجز تذكرة أخرى';
+
+  @override
   String get profileTitle => 'الملف الشخصي';
 
   @override
@@ -338,6 +503,58 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ticketStatusExpired => 'منتهي';
 
   @override
+  String get ticketsTitle => 'التذاكر';
+
+  @override
+  String get ticketDateLabel => 'التاريخ';
+
+  @override
+  String get ticketTimeSlotLabel => 'موعد الزيارة';
+
+  @override
+  String get ticketViewLocation => 'عرض الموقع';
+
+  @override
+  String get ticketViewQr => 'عرض QR';
+
+  @override
+  String get ticketStatusUsed => 'تم استخدام التذكرة';
+
+  @override
+  String get ticketStatusCancelled => 'الحجز ملغي';
+
+  @override
+  String get ticketVisitEnded => 'انتهى موعد الزيارة';
+
+  @override
+  String get ticketQuantityLabel => 'الكمية';
+
+  @override
+  String get ticketPriceLabel => 'السعر';
+
+  @override
+  String get cancelBooking => 'إلغاء الحجز';
+
+  @override
+  String get cancelBookingConfirmTitle => 'إلغاء هذا الحجز؟';
+
+  @override
+  String get cancelBookingConfirmBody =>
+      'لن تكون تذكرتك صالحة للدخول بعد الإلغاء، ولا يمكن التراجع عن هذه الخطوة.';
+
+  @override
+  String get cancelBookingYes => 'نعم، إلغاء الحجز';
+
+  @override
+  String get cancelBookingNo => 'لا، الاحتفاظ بالتذكرة';
+
+  @override
+  String get cancelBookingSuccess => 'تم إلغاء الحجز';
+
+  @override
+  String get cancelBookingFailed => 'تعذر إلغاء الحجز';
+
+  @override
   String get articleTutankhamunTitle => 'توت عنخ آمون، ملك الطفولة';
 
   @override
@@ -361,4 +578,213 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get articleNotFound => 'تعذر العثور على هذا المقال.';
+
+  @override
+  String get profileNationalityLabel => 'الجنسية';
+
+  @override
+  String get profileDateOfBirthLabel => 'تاريخ الميلاد';
+
+  @override
+  String get profileChooseNationality => 'اختر جنسيتك';
+
+  @override
+  String get errorNationalityRequired => 'الجنسية مطلوبة';
+
+  @override
+  String get errorDateOfBirthRequired => 'تاريخ الميلاد مطلوب';
+
+  @override
+  String get profilePersonalInfo => 'المعلومات الشخصية';
+
+  @override
+  String get profileSettings => 'الإعدادات';
+
+  @override
+  String get profileLanguage => 'اللغة';
+
+  @override
+  String get profileFaqs => 'الأسئلة الشائعة';
+
+  @override
+  String get logoutLabel => 'تسجيل الخروج';
+
+  @override
+  String get logoutConfirmTitle => 'هل أنت متأكد من تسجيل الخروج؟';
+
+  @override
+  String get logoutConfirmYes => 'نعم، تسجيل الخروج';
+
+  @override
+  String get languageSwitchedAr => 'تم تغيير اللغة إلى العربية';
+
+  @override
+  String get languageSwitchedEn => 'Language changed to English';
+
+  @override
+  String get personalInfoTitle => 'المعلومات الشخصية';
+
+  @override
+  String get personalInfoMobile => 'رقم الهاتف المحمول';
+
+  @override
+  String get editNameTitle => 'تعديل الاسم';
+
+  @override
+  String get editMobileTitle => 'تعديل رقم الهاتف';
+
+  @override
+  String get profileSaved => 'تم حفظ الملف الشخصي';
+
+  @override
+  String get errorUpdateProfile =>
+      'لم نتمكن من تحديث ملفك الشخصي. حاول مرة أخرى';
+
+  @override
+  String get saveButton => 'حفظ';
+
+  @override
+  String get cancelLabel => 'إلغاء';
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get settingsChangePassword => 'تغيير كلمة المرور';
+
+  @override
+  String get settingsPrivacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get settingsTermsOfService => 'شروط الخدمة';
+
+  @override
+  String get settingsAbout => 'عن GEM';
+
+  @override
+  String get settingsContactSupport => 'اتصل بالدعم';
+
+  @override
+  String get changePasswordTitle => 'تغيير كلمة المرور';
+
+  @override
+  String get changePasswordCurrentLabel => 'كلمة المرور الحالية';
+
+  @override
+  String get changePasswordCurrentRequired => 'كلمة المرور الحالية مطلوبة';
+
+  @override
+  String get changePasswordNewLabel => 'كلمة المرور الجديدة';
+
+  @override
+  String get changePasswordConfirmLabel => 'تأكيد كلمة المرور الجديدة';
+
+  @override
+  String get changePasswordSubmit => 'حفظ كلمة المرور';
+
+  @override
+  String get changePasswordNotAvailable =>
+      'هذا الحساب يسجل الدخول عبر Google، فلا توجد كلمة مرور خاصة بالتطبيق لتغييرها.';
+
+  @override
+  String get passwordChanged => 'تم تحديث كلمة المرور بنجاح';
+
+  @override
+  String get errorInvalidCurrentPassword => 'كلمة المرور الحالية غير صحيحة';
+
+  @override
+  String get errorPasswordUpdate =>
+      'لم نتمكن من تحديث كلمة المرور. حاول مرة أخرى';
+
+  @override
+  String get privacyPolicyTitle => 'سياسة الخصوصية';
+
+  @override
+  String get privacyPolicyBody =>
+      'خصوصيتك تهمنا. توضح هذه السياسة التجريبية ما يُخزينه تطبيق GEM عند استخدامك له: الاسم والبريد الإلكتروني يأتيان من مزود تسجيل الدخول، والتفاصيل الاختيارية التي تضيفها (رقم الهاتف، الجنسية، تاريخ الميلاد) تُحفظ مع ملف حجزك، ونشاط الحجز والدفع يُستخدم فقط لتسليم تذاكرك. نحن لا نبيع بياناتك أبدًا، ويمكنك التواصل مع الدعم في أي وقت لطلب التصحيحات.';
+
+  @override
+  String get termsTitle => 'شروط الخدمة';
+
+  @override
+  String get termsBody =>
+      'تغطي هذه الشروط التجريبية استخدامك لتطبيق GEM: التذاكر خاصة بالحجز الذي صدرت له، والحجز الملغى لا يتيح الدخول، ورمز QR على التذكرة صالح من وقت بدء الجلسة المحجوزة حتى نهايتها في تاريخ الزيارة. تُطبق قواعد دخول المتحف في الموقع، والتطبيق لا يتولى استرداد الأموال للزيارات المكتملة.';
+
+  @override
+  String get aboutTitle => 'عن GEM';
+
+  @override
+  String get aboutBody =>
+      'تطبيق GEM هو رفيقك للتخطيط لزيارة المتحف المصري الكبير والاستمتاع بها: استكشف القاعات، واحجز تذاكر الدخول، واستخدم رمز QR للتذكرة الرقمية عند البوابات.';
+
+  @override
+  String get aboutVersionLabel => 'إصدار التطبيق';
+
+  @override
+  String get contactSupportTitle => 'اتصل بالدعم';
+
+  @override
+  String get contactSupportIntro =>
+      'تحتاج مساعدة بخصوص زيارتك أو حجزك؟ فريق الدعم على بُعد رسالة واحدة.';
+
+  @override
+  String get contactSupportOpenMail => 'بريد';
+
+  @override
+  String get contactSupportCopyButton => 'نسخ البريد الإلكتروني';
+
+  @override
+  String get contactSupportCopied => 'تم نسخ البريد الإلكتروني';
+
+  @override
+  String get faqTitle => 'الأسئلة الشائعة';
+
+  @override
+  String get faqQ1 => 'كيف أحجز تذكرة؟';
+
+  @override
+  String get faqA1 =>
+      'من الشاشة الرئيسية اختر تاريخ الزيارة ووقت الجلسة ونوع التذكرة في احجز تذكرتك، راجع الملخص في صفحة الدفع، ثم ادفع للتأكيد. تظهر التذكرة فورًا في قائمة التذاكر وفي الرئيسية.';
+
+  @override
+  String get faqQ2 => 'هل يمكنني إلغاء الحجز؟';
+
+  @override
+  String get faqA2 =>
+      'نعم. افتح الحجز واستخدم إلغاء الحجز قبل بدء زيارتك. تختفي التذكرة من قائمة التذاكر بعد الإلغاء ولا يُسمح بالدخول.';
+
+  @override
+  String get faqQ3 => 'متى أمسح رمز QR؟';
+
+  @override
+  String get faqA3 =>
+      'يُفعّل رمز QR في وقت بدء الجلسة المحجوزة في تاريخ الزيارة المحدد. قبله أو بعد انتهاء الجلسة أو بعد الإلغاء أو بعد الاستخدام، يُعطَّل الرمز وترفضه البوابات.';
+
+  @override
+  String get faqQ4 => 'ماذا يحدث بعد استخدام التذكرة؟';
+
+  @override
+  String get faqA4 =>
+      'تُعلَّم التذكرة المستخدمة كمستخدمة ولا يمكن مسحها مرة أخرى. تبقى في السجل لمراجعتها، لكن حالتها تظهر كغير صالحة للدخول.';
+
+  @override
+  String get faqQ5 => 'ماذا أحتاج للتسجيل؟';
+
+  @override
+  String get faqA5 =>
+      'سجل باسمك وبريدك ورقم هاتفك وجنسيتك وتاريخ ميلادك ثم اختر كلمة مرور. يمكنك أيضًا المتابعة عبر Google، مع إمكانية إكمال التفاصيل لاحقًا في المعلومات الشخصية.';
+
+  @override
+  String get faqQ6 => 'هل يمكنني تعديل معلوماتي الشخصية لاحقًا؟';
+
+  @override
+  String get faqA6 =>
+      'نعم. افتح الملف الشخصي ثم المعلومات الشخصية لتعديل الاسم ورقم الهاتف والجنسية وتاريخ الميلاد. بريد الحساب ثابت بعد التسجيل.';
+
+  @override
+  String get faqQ7 => 'ما إعدادات الجهاز التي يجب الانتباه لها؟';
+
+  @override
+  String get faqA7 =>
+      'اترك التاريخ والوقت التلقائيين مفعّلين لتتطابق فحوص صلاحية التذكرة مع الأوقات الفعلية، وتأكد من تسجيل الدخول بالحساب نفسه الذي حجزت به.';
 }

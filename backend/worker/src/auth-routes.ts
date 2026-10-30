@@ -151,6 +151,8 @@ function parseUserDocument(document: Record<string, unknown>): Record<
     name: unwrapFirestoreValue(raw.name) ?? null,
     email: unwrapFirestoreValue(raw.email) ?? null,
     phone: unwrapFirestoreValue(raw.phone) ?? null,
+    nationality: unwrapFirestoreValue(raw.nationality) ?? null,
+    dateOfBirth: unwrapFirestoreValue(raw.dateOfBirth) ?? null,
     preferredLanguage: unwrapFirestoreValue(raw.preferredLanguage) ?? null,
     role: unwrapFirestoreValue(raw.role) ?? null,
     createdAt: unwrapFirestoreValue(raw.createdAt) ?? null,
@@ -293,6 +295,9 @@ async function createUserDocument(
   return response.status;
 }
 
+// Patches the user's Firestore document. The update mask is derived from
+// the field names being written so Firestore removes nothing whose value
+// was not sent.
 async function updateUserDocument(
   uid: string,
   token: string,
@@ -300,8 +305,9 @@ async function updateUserDocument(
 ): Promise<number> {
   const now = new Date().toISOString();
   const updateUrl = new URL(userDocumentUrl(uid));
-  updateUrl.searchParams.append("updateMask.fieldPaths", "name");
-  updateUrl.searchParams.append("updateMask.fieldPaths", "preferredLanguage");
+  for (const fieldName of Object.keys(fields)) {
+    updateUrl.searchParams.append("updateMask.fieldPaths", fieldName);
+  }
   updateUrl.searchParams.append("updateMask.fieldPaths", "updatedAt");
 
   const fetchImpl = firestoreFetchOverride ?? fetch;
@@ -461,6 +467,30 @@ async function handleUpsertProfile(
     return errorJson(400, "invalid_phone", "A valid E.164 phone is required.");
   }
 
+  // Optional self-service profile fields (Personal Info screen). Values are
+  // plain display strings chosen from the app's fixed lists.
+  const nationality =
+    typeof body.nationality === "string" && body.nationality.trim().length > 0
+      ? body.nationality.trim().slice(0, 64)
+      : null;
+  if (body.nationality !== undefined && nationality === null) {
+    return errorJson(400, "invalid_nationality", "A valid nationality is required.");
+  }
+
+  const dateOfBirthRaw =
+    typeof body.dateOfBirth === "string" ? body.dateOfBirth.trim() : "";
+  const dateOfBirth = /^\d{4}-\d{2}-\d{2}$/.test(dateOfBirthRaw) &&
+    !Number.isNaN(Date.parse(dateOfBirthRaw))
+    ? dateOfBirthRaw
+    : null;
+  if (body.dateOfBirth !== undefined && dateOfBirth === null) {
+    return errorJson(
+      400,
+      "invalid_date_of_birth",
+      "A valid date of birth (YYYY-MM-DD) is required.",
+    );
+  }
+
   const token = getBearerToken(request)!;
   const email = identity.email ?? "";
 
@@ -496,14 +526,24 @@ async function handleUpsertProfile(
   if (email) {
     stringFields.email = { stringValue: email };
   }
+  if (nationality) {
+    stringFields.nationality = { stringValue: nationality };
+  }
+  if (dateOfBirth) {
+    stringFields.dateOfBirth = { stringValue: dateOfBirth };
+  }
+  if (phone) {
+    stringFields.phone = { stringValue: phone };
+  }
 
   if (existing.status === 200) {
-    // Profile exists: update only fields allowed by the security rules.
+    // Profile exists: update only fields provided by this request.
     console.info(`[auth:upsert] uid=${identity.uid} updating existing profile (PATCH)`);
-    const status = await updateUserDocument(identity.uid, token, {
-      name: stringFields.name!,
-      preferredLanguage: stringFields.preferredLanguage!,
-    });
+    const status = await updateUserDocument(
+      identity.uid,
+      token,
+      stringFields,
+    );
     console.info(`[auth:upsert] uid=${identity.uid} updateUserDocument status=${status}`);
     if (status >= 400) {
       if (newlyClaimedPhone) {
@@ -514,6 +554,12 @@ async function handleUpsertProfile(
         "firestore_update_failed",
         "Could not update profile.",
       );
+    }
+    // Phone was re-claimed successfully and updated: release the previous
+    // phone if it differs (its index entry is no longer owned).
+    const oldPhone = existing.profile?.phone;
+    if (newlyClaimedPhone && typeof oldPhone === "string" && oldPhone !== newlyClaimedPhone) {
+      await releasePhone(env.DB, oldPhone, identity.uid);
     }
     return json({ success: true, created: false });
   }

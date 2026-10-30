@@ -29,6 +29,8 @@ void main() {
       password: '12345678',
       confirmPassword: '12345678',
       preferredLanguage: 'en',
+      nationality: 'EG',
+      dateOfBirth: '2000-05-15',
     );
   }
 

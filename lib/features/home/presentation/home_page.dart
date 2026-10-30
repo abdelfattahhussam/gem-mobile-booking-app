@@ -49,12 +49,59 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  late final Future<List<UserTicket>> _ticketsFuture;
+  bool _ticketsLoading = true;
+  List<UserTicket> _tickets = const <UserTicket>[];
 
   @override
   void initState() {
     super.initState();
-    _ticketsFuture = (widget.ticketsLoader ?? loadUserTickets)();
+    // Fire-and-forget: the first build shows the loading state.
+    _loadTickets();
+  }
+
+  /// Reloads the tickets from the repository without losing the current
+  /// list (the Home screen keeps showing it during a refresh). Cancelled
+  /// and expired bookings stay off Home — only active tickets are shown
+  /// here; the Tickets tab renders invalid states itself.
+  Future<void> _loadTickets() async {
+    try {
+      final tickets = await (widget.ticketsLoader ?? loadUserTickets)();
+      if (!mounted) return;
+      setState(() {
+        // Only active tickets: confirmed and still QR-eligible — the
+        // Worker's `visit_ended` reason (past visit day) hides completed
+        // visits even though their status is still 'confirmed', and used
+        // (checked-in) tickets are kept off Home too. Used bookings stay
+        // listed on the Tickets tab with a disabled View QR button.
+        _tickets = tickets
+            .where(
+              (t) =>
+                  (t.status == null || t.status == 'confirmed') &&
+                  !(t.used ?? false) &&
+                  t.qrReason != 'visit_ended' &&
+                  t.qrReason != 'ticket_used',
+            )
+            .toList();
+        _ticketsLoading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _tickets = const <UserTicket>[];
+        _ticketsLoading = false;
+      });
+    }
+  }
+
+  Future<void> _pushFromHome(String route, {Object? extra}) async {
+    try {
+      await context.push(route, extra: extra);
+    } finally {
+      // Returning from any pushed page (e.g. the booking checkout with a
+      // newly confirmed ticket) refreshes the list without requiring the
+      // user to restart the app.
+      if (mounted) await _loadTickets();
+    }
   }
 
   void _openBookingFlow() {
@@ -62,7 +109,7 @@ class _HomePageState extends State<HomePage> {
       widget.onBookTour!();
       return;
     }
-    context.push(RoutePaths.bookingCheckout);
+    _pushFromHome(RoutePaths.bookingCheckout);
   }
 
   void _openAdmissionTicket() {
@@ -70,7 +117,7 @@ class _HomePageState extends State<HomePage> {
       widget.onAdmissionTicket!();
       return;
     }
-    context.push(RoutePaths.bookingCheckout);
+    _pushFromHome(RoutePaths.bookingCheckout);
   }
 
   void _showComingSoon() {
@@ -135,7 +182,9 @@ class _HomePageState extends State<HomePage> {
       widget.onOpenTicket!(ticket);
       return;
     }
-    context.push('/tickets/${ticket.id}', extra: ticket);
+    // Returning from the details page (e.g. after cancelling the booking)
+    // refreshes the list so the removed ticket disappears.
+    _pushFromHome('/tickets/${ticket.id}', extra: ticket);
   }
 
   @override
@@ -237,22 +286,18 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildTicketsAndBooking() {
-    return FutureBuilder<List<UserTicket>>(
-      future: _ticketsFuture,
-      builder: (context, snapshot) {
-        final isLoading =
-            snapshot.connectionState != ConnectionState.done;
-        final tickets = snapshot.data ?? const <UserTicket>[];
-        final isEmpty = !isLoading && tickets.isEmpty;
+    final isLoading = _ticketsLoading;
+    final tickets = _tickets;
+    final isEmpty = !isLoading && tickets.isEmpty;
 
-        final RecentTicketsStatus status;
-        if (isLoading) {
-          status = RecentTicketsStatus.loading;
-        } else if (tickets.isEmpty) {
-          status = RecentTicketsStatus.empty;
-        } else {
-          status = RecentTicketsStatus.ready;
-        }
+    final RecentTicketsStatus status;
+    if (isLoading) {
+      status = RecentTicketsStatus.loading;
+    } else if (tickets.isEmpty) {
+      status = RecentTicketsStatus.empty;
+    } else {
+      status = RecentTicketsStatus.ready;
+    }
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -273,8 +318,6 @@ class _HomePageState extends State<HomePage> {
               ),
           ],
         );
-      },
-    );
   }
 
   /// The earliest upcoming visit date of the user's tickets, if any.

@@ -31,6 +31,8 @@ class AuthRepositoryImpl implements AuthRepository {
     required String phoneE164,
     required String password,
     required String preferredLanguage,
+    required String nationality,
+    required String dateOfBirth,
   }) async {
     try {
       final available = await apiClient.checkPhone(phoneE164);
@@ -69,6 +71,8 @@ class AuthRepositoryImpl implements AuthRepository {
           name: name,
           phone: phoneE164,
           preferredLanguage: preferredLanguage,
+          nationality: nationality,
+          dateOfBirth: dateOfBirth,
         );
         profileSaved = true;
       } catch (_) {
@@ -187,6 +191,10 @@ class AuthRepositoryImpl implements AuthRepository {
     final user = credential.user;
     final name = (user?.displayName ?? '').trim();
 
+    // Google gives us name/email/photo only; nationality, date of birth
+    // and phone stay optional so the user can complete them later from
+    // Personal Info (never blocks booking). photoURL is kept on the
+    // Firebase account itself — Profile/Personal Info read it directly.
     try {
       await apiClient.upsertProfile(
         name: name,

@@ -1,5 +1,6 @@
 import { verifyFirebaseIdToken } from "./firebase-auth";
 import { cairoNow, listTicketTypes, listUpcomingSlots } from "./catalog";
+import { cancelConfirmedBooking } from "./cancel";
 import { createHold, parseHoldRequest } from "./holds";
 import { buildQuote, parseQuoteRequest } from "./pricing";
 import {
@@ -11,6 +12,161 @@ import {
 
 const MAX_BODY_BYTES = 4096;
 const MAX_WEBHOOK_BODY_BYTES = 262144; // Paymob callbacks are several KB.
+
+interface UserBookingItemRow {
+  ticket_name_en: string;
+  ticket_name_ar: string;
+  quantity: number;
+}
+
+export interface UserBookingView {
+  bookingId: string;
+  status: string;
+  paymentStatus: string;
+  totalPiasters: number;
+  currency: string;
+  ticketToken: string | null;
+  visitDate: string;
+  startTime: string;
+  used: boolean;
+  qrEligible: boolean;
+  qrReason: string | null;
+  items: UserBookingItemRow[];
+}
+
+export interface QrEligibility {
+  eligible: boolean;
+  reason: string | null;
+}
+
+// Decides whether a booking may currently show its entry QR, using Cairo
+// time (never the visitor's device clock): valid while the booking is
+// confirmed, unused and its visit slot has not ended. A cancelled booking
+// or an already-checked-in one is permanently invalid.
+export function evaluateQrEligibility(
+  booking: {
+    status: string | null;
+    checkedInAt: number | null;
+    visitDate: string;
+    startTime: string;
+    endTime: string | null;
+  },
+  now: CairoNow = cairoNow(),
+): QrEligibility {
+  if (booking.status === "cancelled") {
+    return { eligible: false, reason: "booking_cancelled" };
+  }
+  if (booking.checkedInAt !== null) {
+    return { eligible: false, reason: "ticket_used" };
+  }
+  // The slot stays drawable while the visit is running (the QR is shown at
+  // the gate); it becomes invalid once the visit has ended. When the slot
+  // carries no end_time (the seed data has only start_time, no documented
+  // visit duration), the QR stays valid for the whole Cairo visit day
+  // (until 23:59) instead of turning off at start_time.
+  const entryEnd = booking.endTime ?? "23:59";
+  const visitEnded =
+    booking.visitDate < now.date ||
+    (booking.visitDate === now.date && entryEnd <= now.time);
+
+  if (visitEnded) {
+    return { eligible: false, reason: "visit_ended" };
+  }
+
+  return { eligible: true, reason: null };
+}
+
+export type ListUserBookingsResult =
+  | { ok: true; bookings: UserBookingView[] }
+  | { ok: false; status: number; error: string };
+
+// Loads the authenticated user's tickets: CONFIRMED bookings (eligible or
+// not, so the app can label used/expired-visit ones) plus CANCELLED ones,
+// each with an explicit QR eligibility. Pending failures and expired holds
+// (payment never completed) are never exposed as tickets.
+export async function listUserTickets(
+  db: D1Database,
+  userId: string,
+): Promise<ListUserBookingsResult> {
+  const rows = await db
+    .prepare(
+      `SELECT b.booking_id, b.status, b.payment_status, b.total_piasters,
+              b.currency, b.ticket_token, b.checked_in_at,
+              s.visit_date, s.start_time, s.end_time,
+              bi.ticket_name_en, bi.ticket_name_ar, bi.quantity
+       FROM bookings b
+       JOIN visit_slots s ON s.id = b.slot_id
+       LEFT JOIN booking_items bi ON bi.booking_id = b.booking_id
+       WHERE b.user_id = ?1 AND b.status IN ('confirmed', 'cancelled')
+       ORDER BY s.visit_date DESC, b.created_at DESC, bi.rowid ASC`,
+    )
+    .bind(userId)
+    .all<{
+      booking_id: string;
+      status: string;
+      payment_status: string;
+      total_piasters: number;
+      currency: string;
+      ticket_token: string | null;
+      checked_in_at: number | null;
+      visit_date: string;
+      start_time: string;
+      end_time: string | null;
+      ticket_name_en: string | null;
+      ticket_name_ar: string | null;
+      quantity: number | null;
+    }>();
+
+  const bookings = new Map<string, UserBookingView>();
+  const now = cairoNow();
+
+  for (const row of rows.results ?? []) {
+    let booking = bookings.get(row.booking_id);
+
+    if (!booking) {
+      const eligibility = evaluateQrEligibility(
+        {
+          status: row.status,
+          checkedInAt: row.checked_in_at,
+          visitDate: row.visit_date,
+          startTime: row.start_time,
+          endTime: row.end_time,
+        },
+        now,
+      );
+
+      booking = {
+        bookingId: row.booking_id,
+        status: row.status,
+        paymentStatus: row.payment_status,
+        totalPiasters: row.total_piasters,
+        currency: row.currency,
+        ticketToken: row.ticket_token,
+        visitDate: row.visit_date,
+        startTime: row.start_time,
+        used: row.checked_in_at !== null,
+        qrEligible: eligibility.eligible,
+        qrReason: eligibility.reason,
+        items: [],
+      };
+      bookings.set(row.booking_id, booking);
+    }
+
+    if (
+      row.ticket_name_en !== null &&
+      row.ticket_name_ar !== null &&
+      row.quantity !== null
+    ) {
+      booking.items.push({
+        nameEn: row.ticket_name_en,
+        nameAr: row.ticket_name_ar,
+        quantity: row.quantity,
+      });
+    }
+  }
+
+  return { ok: true, bookings: [...bookings.values()] };
+}
 
 function json(
   body: Record<string, unknown>,
@@ -344,7 +500,65 @@ export async function handleBookingRoutes(
     }
   }
 
-  // 4. Paymob Redirection Return (User-facing redirect landing page)
+  // 4. Authenticated listing of the current user's tickets with an
+  //    explicit per-booking QR eligibility (Cairo time).
+  if (url.pathname === "/api/bookings/my") {
+    if (request.method !== "GET") {
+      return json({ error: "method_not_allowed" }, 405, { Allow: "GET" });
+    }
+
+    const auth = await authenticate(request);
+    if (auth instanceof Response) return auth;
+
+    try {
+      const result = await listUserTickets(env.DB, auth);
+
+      return json({ bookings: result.bookings });
+    } catch {
+      return json({ error: "database_error" }, 500);
+    }
+  }
+
+  // 5. Authenticated cancellation of a confirmed booking.
+  if (url.pathname === "/api/bookings/cancel") {
+    if (request.method !== "POST") {
+      return json({ error: "method_not_allowed" }, 405, { Allow: "POST" });
+    }
+
+    const auth = await authenticate(request);
+    if (auth instanceof Response) return auth;
+
+    const body = await readJson(request);
+    if (body instanceof Response) return body;
+
+    const bookingId =
+      typeof (body as Record<string, unknown>)?.bookingId === "string"
+        ? ((body as Record<string, unknown>).bookingId as string).trim()
+        : "";
+
+    if (bookingId.length === 0) {
+      return json({ error: "missing_or_invalid_booking_id" }, 400);
+    }
+
+    try {
+      const result = await cancelConfirmedBooking(
+        env.DB,
+        auth,
+        bookingId,
+        cairoNow(),
+      );
+
+      if (!result.ok) {
+        return json({ error: result.error }, result.status);
+      }
+
+      return json({ success: true, bookingId: result.bookingId });
+    } catch {
+      return json({ error: "database_error" }, 500);
+    }
+  }
+
+  // 6. Paymob Redirection Return (User-facing redirect landing page)
   if (
     url.pathname === "/api/payments/paymob/return" ||
     url.pathname === "/payment/complete"

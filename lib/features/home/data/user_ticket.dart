@@ -10,20 +10,52 @@ class UserTicket {
   const UserTicket({
     required this.id,
     this.visitDate,
+    this.visitDateRaw,
+    this.startTime,
+    this.quantity,
     this.ticketTypeEn,
     this.ticketTypeAr,
     this.status,
     this.totalPiasters,
     this.currency,
+    this.ticketToken,
+    this.used,
+    this.qrEligible,
+    this.qrReason,
   });
 
   final String id;
   final DateTime? visitDate;
+
+  /// Raw ISO visit date (`yyyy-MM-dd`) as stored in Worker/D1.
+  final String? visitDateRaw;
+
+  /// Slot start time (`HH:mm` in Cairo time) from Worker/D1.
+  final String? startTime;
+
+  /// Total visitor count of the booking.
+  final int? quantity;
   final String? ticketTypeEn;
   final String? ticketTypeAr;
   final String? status;
   final int? totalPiasters;
   final String? currency;
+
+  /// Server-issued ticket token; only set for CONFIRMED bookings.
+  /// This is what the entry QR code encodes.
+  final String? ticketToken;
+
+  /// Whether the ticket has already been checked in (`used` from the
+  /// Worker). Null when the source does not report it (legacy Firestore).
+  final bool? used;
+
+  /// Worker-computed QR eligibility (Cairo time). Null when the source
+  /// does not report it; [hasEntryQr] then falls back to the status.
+  final bool? qrEligible;
+
+  /// Why the entry QR is disabled: `booking_cancelled`, `ticket_used` or
+  /// `visit_ended` (or null while it is valid).
+  final String? qrReason;
 
   factory UserTicket.fromFirestore(
     DocumentSnapshot<Map<String, dynamic>> doc,
@@ -50,6 +82,62 @@ class UserTicket {
       totalPiasters: _firstInt(data, const ['totalPiasters', 'total_piasters']),
       currency: _firstString(data, const ['currency']),
     );
+  }
+
+  /// Maps a booking from `GET /api/bookings/my` (Worker/D1, source of
+  /// truth). Only confirmed bookings are returned by that endpoint; the
+  /// card label uses the first item's ticket name and the quantity is the
+  /// summed item quantities.
+  factory UserTicket.fromWorkerJson(Map<String, dynamic> json) {
+    String? nameEn;
+    String? nameAr;
+    var quantity = 0;
+    final items = json['items'];
+    if (items is List) {
+      for (final rawItem in items) {
+        if (rawItem is! Map) continue;
+        final item = Map<String, dynamic>.from(rawItem);
+        if (nameEn == null && nameAr == null) {
+          nameEn = item['nameEn'] is String ? item['nameEn'] as String : null;
+          nameAr = item['nameAr'] is String ? item['nameAr'] as String : null;
+        }
+        if (item['quantity'] is num) {
+          quantity += (item['quantity'] as num).toInt();
+        }
+      }
+    }
+    final visitDate = json['visitDate'];
+    return UserTicket(
+      id: json['bookingId'] is String ? json['bookingId'] as String : '',
+      visitDate: visitDate is String ? DateTime.tryParse(visitDate) : null,
+      visitDateRaw: visitDate is String ? visitDate : null,
+      startTime: json['startTime'] is String ? json['startTime'] as String : null,
+      quantity: quantity > 0 ? quantity : null,
+      ticketTypeEn: nameEn,
+      ticketTypeAr: nameAr,
+      status: json['status'] is String ? json['status'] as String : null,
+      totalPiasters:
+          json['totalPiasters'] is num
+              ? (json['totalPiasters'] as num).toInt()
+              : null,
+      currency: json['currency'] is String ? json['currency'] as String : null,
+      ticketToken:
+           json['ticketToken'] is String ? json['ticketToken'] as String : null,
+      used: json['used'] is bool ? json['used'] as bool : null,
+      qrEligible: json['qrEligible'] is bool ? json['qrEligible'] as bool : null,
+      qrReason:
+          json['qrReason'] is String ? json['qrReason'] as String : null,
+    );
+  }
+
+  /// Whether an entry QR may currently be shown. When the Worker reports
+  /// explicit eligibility (`GET /api/bookings/my`) that decision —
+  /// cancel/use/visit-end aware and computed in Cairo time — is trusted;
+  /// legacy sources fall back to "confirmed with a server token".
+  bool get hasEntryQr {
+    if (ticketToken == null) return false;
+    final eligible = qrEligible;
+    return eligible ?? status == 'confirmed';
   }
 
   double? get totalEgp =>

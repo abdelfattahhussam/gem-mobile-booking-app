@@ -626,6 +626,306 @@ abstract class AppLocalizations {
   /// **'Book Tickets & Checkout'**
   String get bookingCheckoutCta;
 
+  /// No description provided for @bookingSelectTickets.
+  ///
+  /// In en, this message translates to:
+  /// **'Select tickets'**
+  String get bookingSelectTickets;
+
+  /// No description provided for @bookingSelectDateTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date & time'**
+  String get bookingSelectDateTime;
+
+  /// No description provided for @bookingSelectDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date'**
+  String get bookingSelectDate;
+
+  /// No description provided for @bookingSelectTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Select time'**
+  String get bookingSelectTime;
+
+  /// No description provided for @bookingImportantInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Important information'**
+  String get bookingImportantInformation;
+
+  /// No description provided for @bookingPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get bookingPrice;
+
+  /// No description provided for @bookingContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get bookingContinue;
+
+  /// No description provided for @bookingRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get bookingRetry;
+
+  /// No description provided for @bookingLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load booking options.'**
+  String get bookingLoadFailed;
+
+  /// No description provided for @bookingNoSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming slots available at this moment.'**
+  String get bookingNoSlots;
+
+  /// No description provided for @bookingRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left'**
+  String bookingRemaining(int count);
+
+  /// No description provided for @bookingEligibilityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Eligibility'**
+  String get bookingEligibilityTitle;
+
+  /// No description provided for @bookingCategoryEgyptians.
+  ///
+  /// In en, this message translates to:
+  /// **'Egyptians'**
+  String get bookingCategoryEgyptians;
+
+  /// No description provided for @bookingCategoryArabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabs or other nationalities'**
+  String get bookingCategoryArabs;
+
+  /// No description provided for @bookingCategoryExpatriates.
+  ///
+  /// In en, this message translates to:
+  /// **'Expatriates'**
+  String get bookingCategoryExpatriates;
+
+  /// No description provided for @bookingInfoIdRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'ID is required'**
+  String get bookingInfoIdRequired;
+
+  /// No description provided for @bookingInfoIdRequiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **' for free admission or discounts.'**
+  String get bookingInfoIdRequiredBody;
+
+  /// No description provided for @bookingInfoFreeAdmission.
+  ///
+  /// In en, this message translates to:
+  /// **'Free Admission'**
+  String get bookingInfoFreeAdmission;
+
+  /// No description provided for @bookingInfoAllWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'All week:'**
+  String get bookingInfoAllWeek;
+
+  /// No description provided for @bookingInfoAllWeekBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Children under 6, visitors with disabilities, ICOM members, tour guides with groups.'**
+  String get bookingInfoAllWeekBody;
+
+  /// No description provided for @bookingInfoExcept.
+  ///
+  /// In en, this message translates to:
+  /// **'Except Fridays/weekends/official holidays:'**
+  String get bookingInfoExcept;
+
+  /// No description provided for @bookingInfoExceptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Egyptian students & faculty (Antiquities sector employees) and Arab & expatriate students.'**
+  String get bookingInfoExceptBody;
+
+  /// No description provided for @bookingErrorSelectSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a visit slot.'**
+  String get bookingErrorSelectSlot;
+
+  /// No description provided for @bookingErrorSelectTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select at least 1 ticket.'**
+  String get bookingErrorSelectTicket;
+
+  /// No description provided for @bookingErrorBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill all required billing fields.'**
+  String get bookingErrorBilling;
+
+  /// No description provided for @bookingTransactionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction summary'**
+  String get bookingTransactionTitle;
+
+  /// No description provided for @bookingHoldExpiredChip.
+  ///
+  /// In en, this message translates to:
+  /// **'EXPIRED'**
+  String get bookingHoldExpiredChip;
+
+  /// No description provided for @bookingTimeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Time left: {time}'**
+  String bookingTimeLeft(String time);
+
+  /// No description provided for @bookingHoldTimedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Your hold has timed out. Please create a new booking hold to proceed with payment.'**
+  String get bookingHoldTimedOut;
+
+  /// No description provided for @bookingProcessingHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating hold...'**
+  String get bookingProcessingHold;
+
+  /// No description provided for @bookingRecreateHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-create hold'**
+  String get bookingRecreateHold;
+
+  /// No description provided for @bookingReviewAndLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Review & lock hold'**
+  String get bookingReviewAndLock;
+
+  /// No description provided for @bookingBillingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visitor billing information'**
+  String get bookingBillingTitle;
+
+  /// No description provided for @bookingFirstName.
+  ///
+  /// In en, this message translates to:
+  /// **'First name'**
+  String get bookingFirstName;
+
+  /// No description provided for @bookingLastName.
+  ///
+  /// In en, this message translates to:
+  /// **'Last name'**
+  String get bookingLastName;
+
+  /// No description provided for @bookingPayWithPaymob.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with Paymob (Test)'**
+  String get bookingPayWithPaymob;
+
+  /// No description provided for @bookingConnectingPaymob.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to Paymob...'**
+  String get bookingConnectingPaymob;
+
+  /// No description provided for @bookingAttemptId.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment attempt ID: {id}'**
+  String bookingAttemptId(String id);
+
+  /// No description provided for @bookingReopenCheckout.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-open Paymob checkout page'**
+  String get bookingReopenCheckout;
+
+  /// No description provided for @bookingVerifyStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify payment status'**
+  String get bookingVerifyStatus;
+
+  /// No description provided for @bookingPaymentPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment pending verification'**
+  String get bookingPaymentPendingTitle;
+
+  /// No description provided for @bookingPaymentPendingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Paymob callback verification. If you completed payment, tap \"Verify payment status\".'**
+  String get bookingPaymentPendingBody;
+
+  /// No description provided for @bookingPaymentFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment failed'**
+  String get bookingPaymentFailedTitle;
+
+  /// No description provided for @bookingPaymentFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The transaction was rejected or failed. Please try again.'**
+  String get bookingPaymentFailedBody;
+
+  /// No description provided for @bookingReservationExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservation expired'**
+  String get bookingReservationExpiredTitle;
+
+  /// No description provided for @bookingReservationExpiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The hold timed out before payment verification was completed. No ticket was issued.'**
+  String get bookingReservationExpiredBody;
+
+  /// No description provided for @bookingConfirmedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking confirmed!'**
+  String get bookingConfirmedTitle;
+
+  /// No description provided for @bookingConfirmedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Grand Egyptian Museum - Official entrance ticket'**
+  String get bookingConfirmedSubtitle;
+
+  /// No description provided for @bookingQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Present this server-verified QR code at the GEM turnstiles for entry.'**
+  String get bookingQrHint;
+
+  /// No description provided for @bookingBookAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Book another ticket'**
+  String get bookingBookAnother;
+
   /// No description provided for @profileTitle.
   ///
   /// In en, this message translates to:
@@ -728,6 +1028,108 @@ abstract class AppLocalizations {
   /// **'Expired'**
   String get ticketStatusExpired;
 
+  /// No description provided for @ticketsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tickets'**
+  String get ticketsTitle;
+
+  /// No description provided for @ticketDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get ticketDateLabel;
+
+  /// No description provided for @ticketTimeSlotLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Slot'**
+  String get ticketTimeSlotLabel;
+
+  /// No description provided for @ticketViewLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'View location'**
+  String get ticketViewLocation;
+
+  /// No description provided for @ticketViewQr.
+  ///
+  /// In en, this message translates to:
+  /// **'View QR'**
+  String get ticketViewQr;
+
+  /// No description provided for @ticketStatusUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket used'**
+  String get ticketStatusUsed;
+
+  /// No description provided for @ticketStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking cancelled'**
+  String get ticketStatusCancelled;
+
+  /// No description provided for @ticketVisitEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit time ended'**
+  String get ticketVisitEnded;
+
+  /// No description provided for @ticketQuantityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get ticketQuantityLabel;
+
+  /// No description provided for @ticketPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get ticketPriceLabel;
+
+  /// No description provided for @cancelBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Booking'**
+  String get cancelBooking;
+
+  /// No description provided for @cancelBookingConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this booking?'**
+  String get cancelBookingConfirmTitle;
+
+  /// No description provided for @cancelBookingConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your ticket will no longer be valid for entry. This cannot be undone.'**
+  String get cancelBookingConfirmBody;
+
+  /// No description provided for @cancelBookingYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, cancel booking'**
+  String get cancelBookingYes;
+
+  /// No description provided for @cancelBookingNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No, keep ticket'**
+  String get cancelBookingNo;
+
+  /// No description provided for @cancelBookingSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking cancelled'**
+  String get cancelBookingSuccess;
+
+  /// No description provided for @cancelBookingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not cancel the booking'**
+  String get cancelBookingFailed;
+
   /// No description provided for @articleTutankhamunTitle.
   ///
   /// In en, this message translates to:
@@ -769,6 +1171,396 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We could not find this article.'**
   String get articleNotFound;
+
+  /// No description provided for @profileNationalityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Nationality'**
+  String get profileNationalityLabel;
+
+  /// No description provided for @profileDateOfBirthLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get profileDateOfBirthLabel;
+
+  /// No description provided for @profileChooseNationality.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your nationality'**
+  String get profileChooseNationality;
+
+  /// No description provided for @errorNationalityRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Nationality is required'**
+  String get errorNationalityRequired;
+
+  /// No description provided for @errorDateOfBirthRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth is required'**
+  String get errorDateOfBirthRequired;
+
+  /// No description provided for @profilePersonalInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal info'**
+  String get profilePersonalInfo;
+
+  /// No description provided for @profileSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get profileSettings;
+
+  /// No description provided for @profileLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get profileLanguage;
+
+  /// No description provided for @profileFaqs.
+  ///
+  /// In en, this message translates to:
+  /// **'FAQs'**
+  String get profileFaqs;
+
+  /// No description provided for @logoutLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get logoutLabel;
+
+  /// No description provided for @logoutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to log out?'**
+  String get logoutConfirmTitle;
+
+  /// No description provided for @logoutConfirmYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, log out'**
+  String get logoutConfirmYes;
+
+  /// No description provided for @languageSwitchedAr.
+  ///
+  /// In en, this message translates to:
+  /// **'تم تغيير اللغة إلى العربية'**
+  String get languageSwitchedAr;
+
+  /// No description provided for @languageSwitchedEn.
+  ///
+  /// In en, this message translates to:
+  /// **'Language changed to English'**
+  String get languageSwitchedEn;
+
+  /// No description provided for @personalInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal info'**
+  String get personalInfoTitle;
+
+  /// No description provided for @personalInfoMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get personalInfoMobile;
+
+  /// No description provided for @editNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit name'**
+  String get editNameTitle;
+
+  /// No description provided for @editMobileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit mobile number'**
+  String get editMobileTitle;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile saved'**
+  String get profileSaved;
+
+  /// No description provided for @errorUpdateProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not update your profile. Please try again'**
+  String get errorUpdateProfile;
+
+  /// No description provided for @saveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveButton;
+
+  /// No description provided for @cancelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelLabel;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsChangePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get settingsChangePassword;
+
+  /// No description provided for @settingsPrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get settingsPrivacyPolicy;
+
+  /// No description provided for @settingsTermsOfService.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of service'**
+  String get settingsTermsOfService;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About GEM'**
+  String get settingsAbout;
+
+  /// No description provided for @settingsContactSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact support'**
+  String get settingsContactSupport;
+
+  /// No description provided for @changePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePasswordTitle;
+
+  /// No description provided for @changePasswordCurrentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get changePasswordCurrentLabel;
+
+  /// No description provided for @changePasswordCurrentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password is required'**
+  String get changePasswordCurrentRequired;
+
+  /// No description provided for @changePasswordNewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get changePasswordNewLabel;
+
+  /// No description provided for @changePasswordConfirmLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get changePasswordConfirmLabel;
+
+  /// No description provided for @changePasswordSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Save new password'**
+  String get changePasswordSubmit;
+
+  /// No description provided for @changePasswordNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This account signs in with Google, so it has no GEM password to change.'**
+  String get changePasswordNotAvailable;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated successfully'**
+  String get passwordChanged;
+
+  /// No description provided for @errorInvalidCurrentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'The current password is incorrect'**
+  String get errorInvalidCurrentPassword;
+
+  /// No description provided for @errorPasswordUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not update the password. Please try again'**
+  String get errorPasswordUpdate;
+
+  /// No description provided for @privacyPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicyTitle;
+
+  /// No description provided for @privacyPolicyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your privacy matters to us. This demo policy explains what is stored when you use the GEM app: your account name and email come from your sign-in provider, the optional profile details you choose to add (mobile number, nationality, date of birth) are stored with your booking profile, and your booking and payment activity is used only to deliver your tickets. We never sell your data, and you can contact support at any time to request corrections.'**
+  String get privacyPolicyBody;
+
+  /// No description provided for @termsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of service'**
+  String get termsTitle;
+
+  /// No description provided for @termsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These demo terms cover your use of the GEM app: tickets are personal to the booking they belong to, a cancelled booking no longer grants entry, and the QR code on a ticket is valid from the visit start time until the end of the booked session on the booked date. Museum entry rules apply on site, and the app does not process refunds for already-completed visits.'**
+  String get termsBody;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About GEM'**
+  String get aboutTitle;
+
+  /// No description provided for @aboutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The GEM app is the companion for planning and enjoying your visit to the Grand Egyptian Museum: explore the galleries, book admission tickets, and use your digital ticket QR code at the gates.'**
+  String get aboutBody;
+
+  /// No description provided for @aboutVersionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'App version'**
+  String get aboutVersionLabel;
+
+  /// No description provided for @contactSupportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact support'**
+  String get contactSupportTitle;
+
+  /// No description provided for @contactSupportIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Need a hand with your visit or a booking? Our support team is one message away.'**
+  String get contactSupportIntro;
+
+  /// No description provided for @contactSupportOpenMail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get contactSupportOpenMail;
+
+  /// No description provided for @contactSupportCopyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy email address'**
+  String get contactSupportCopyButton;
+
+  /// No description provided for @contactSupportCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address copied'**
+  String get contactSupportCopied;
+
+  /// No description provided for @faqTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'FAQs'**
+  String get faqTitle;
+
+  /// No description provided for @faqQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I book a ticket?'**
+  String get faqQ1;
+
+  /// No description provided for @faqA1.
+  ///
+  /// In en, this message translates to:
+  /// **'From the Home screen, choose a visit date, session time and ticket type in Book Ticket, review the summary in checkout, then pay to confirm. Your ticket appears immediately under Tickets and on Home.'**
+  String get faqA1;
+
+  /// No description provided for @faqQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I cancel a booking?'**
+  String get faqQ2;
+
+  /// No description provided for @faqA2.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes. Open the booking and use Cancel booking before your visit starts. The ticket disappears from the Tickets list once cancelled, and entry is no longer allowed.'**
+  String get faqA2;
+
+  /// No description provided for @faqQ3.
+  ///
+  /// In en, this message translates to:
+  /// **'When can I scan my QR code?'**
+  String get faqQ3;
+
+  /// No description provided for @faqA3.
+  ///
+  /// In en, this message translates to:
+  /// **'The QR code activates at the booked session\'s start time on the booked date. Before, after the session end, after cancellation, or after use, the code is marked invalid and the gates will reject it.'**
+  String get faqA3;
+
+  /// No description provided for @faqQ4.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens after my ticket is used?'**
+  String get faqQ4;
+
+  /// No description provided for @faqA4.
+  ///
+  /// In en, this message translates to:
+  /// **'A used ticket is marked as used and can no longer be scanned. It stays in your history so you can review the visit, but wall the badge its status is shown as invalid for entry.'**
+  String get faqA4;
+
+  /// No description provided for @faqQ5.
+  ///
+  /// In en, this message translates to:
+  /// **'What do I need to sign up?'**
+  String get faqQ5;
+
+  /// No description provided for @faqA5.
+  ///
+  /// In en, this message translates to:
+  /// **'Register with your name, email, mobile number, nationality and date of birth; then choose a password. You can also continue with Google, though Google accounts can add their details later in Personal info.'**
+  String get faqA5;
+
+  /// No description provided for @faqQ6.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I edit my personal info later?'**
+  String get faqQ6;
+
+  /// No description provided for @faqA6.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes. Open Profile, then Personal info, to edit your name, mobile number, nationality and date of birth. The email of your account is fixed after sign-up.'**
+  String get faqA6;
+
+  /// No description provided for @faqQ7.
+  ///
+  /// In en, this message translates to:
+  /// **'Which tablet/phone settings should I keep in mind?'**
+  String get faqQ7;
+
+  /// No description provided for @faqA7.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep automatic date and time enabled so the ticket validity checks match real visit times, and make sure you are signed in with the same account you booked with.'**
+  String get faqA7;
 }
 
 class _AppLocalizationsDelegate
